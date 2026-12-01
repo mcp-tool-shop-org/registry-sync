@@ -179,9 +179,15 @@ describe('plan', () => {
     expect(result.actions[0].details).toContain('issue goes to registry-tracker');
   });
 
-  it('treats an empty pruneRepo as unset', () => {
+  it('refuses an explicit empty pruneRepo rather than silently defaulting', () => {
     const audit = makeAudit({ orphans: [{ registry: 'ghcr', packageName: 'old-deleted-tool' }] });
-    expect(plan(audit, { ...config, pruneRepo: '' }).actions[0].issueRepo).toBe('.github');
+    expect(() => plan(audit, { ...config, pruneRepo: '' })).toThrow(/pruneRepo/);
+  });
+
+  it('rejects a pruneRepo that would alter the GitHub API URL path', () => {
+    const audit = makeAudit({ orphans: [{ registry: 'ghcr', packageName: 'old-deleted-tool' }] });
+    expect(() => plan(audit, { ...config, pruneRepo: '../other' })).toThrow(/pruneRepo/);
+    expect(() => plan(audit, { ...config, pruneRepo: 'foo/bar' })).toThrow(/pruneRepo/);
   });
 
   it('generates skip for current packages', () => {

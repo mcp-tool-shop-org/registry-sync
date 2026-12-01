@@ -2,7 +2,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { defaultConfig, loadConfig, starterConfig } from '../src/config.js';
+import {
+  defaultConfig,
+  loadConfig,
+  starterConfig,
+  validatePruneRepo,
+  validateRepoName,
+} from '../src/config.js';
+import { SyncError } from '../src/errors.js';
 
 describe('defaultConfig', () => {
   it('returns expected defaults', () => {
@@ -88,5 +95,75 @@ describe('loadConfig with config file', () => {
   it('uses process.cwd() when startDir not provided', () => {
     const config = loadConfig();
     expect(config.org).toBeDefined();
+  });
+
+  it('refuses a pruneRepo that would alter the GitHub API URL path', () => {
+    writeFileSync(
+      join(tmpDir, 'registry-sync.config.json'),
+      JSON.stringify({ pruneRepo: '../other' }),
+    );
+    expect(() => loadConfig(tmpDir)).toThrow(/pruneRepo/);
+  });
+
+  it('refuses an explicit empty-string pruneRepo instead of silently defaulting', () => {
+    writeFileSync(join(tmpDir, 'registry-sync.config.json'), JSON.stringify({ pruneRepo: '' }));
+    expect(() => loadConfig(tmpDir)).toThrow(SyncError);
+    expect(() => loadConfig(tmpDir)).toThrow(/pruneRepo/);
+  });
+
+  it('defaults to .github when pruneRepo is omitted entirely', () => {
+    writeFileSync(join(tmpDir, 'registry-sync.config.json'), JSON.stringify({ org: 'custom-org' }));
+    expect(loadConfig(tmpDir).pruneRepo).toBe('.github');
+  });
+});
+
+describe('validatePruneRepo', () => {
+  it('defaults to .github when the value is omitted (undefined)', () => {
+    expect(validatePruneRepo(undefined)).toBe('.github');
+  });
+
+  it.each([
+    ['.github'],
+    ['my-repo_1.0'],
+    ['ops.meta'],
+    ['registry-tracker'],
+  ])('accepts a valid repo name: %s', (value) => {
+    expect(validatePruneRepo(value)).toBe(value);
+  });
+
+  it.each([
+    ['foo/bar'],
+    ['..'],
+    ['.'],
+    [''],
+    ['../other'],
+    ['repo name'],
+    ['repo?x=1'],
+    [null],
+    [42],
+    [{ nested: true }],
+  ])('refuses an invalid value with a named config error: %p', (value) => {
+    let threw: unknown;
+    try {
+      validatePruneRepo(value as never);
+    } catch (err) {
+      threw = err;
+    }
+    expect(threw).toBeInstanceOf(SyncError);
+    expect((threw as SyncError).code).toBe('CONFIG_INVALID');
+  });
+});
+
+describe('validateRepoName', () => {
+  it('accepts valid GitHub repository names', () => {
+    expect(validateRepoName('.github')).toBe('.github');
+    expect(validateRepoName('my-repo_1.0')).toBe('my-repo_1.0');
+    expect(validateRepoName('ops.meta')).toBe('ops.meta');
+  });
+
+  it('refuses path-breaking or empty values, naming the field in the error', () => {
+    expect(() => validateRepoName('foo/bar', 'issueRepo')).toThrow(/issueRepo/);
+    expect(() => validateRepoName('..', 'issueRepo')).toThrow(SyncError);
+    expect(() => validateRepoName('', 'issueRepo')).toThrow(SyncError);
   });
 });

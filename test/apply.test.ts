@@ -444,6 +444,30 @@ describe('apply', () => {
     expect(body.body).toContain('no repository in the audit matches it');
   });
 
+  it('refuses a path-breaking issueRepo instead of building a malicious URL', async () => {
+    const mockFetch = vi.mocked(globalThis.fetch);
+
+    const plan = makePlan({
+      actions: [
+        {
+          type: 'prune',
+          target: 'ghcr',
+          repo: 'pkg',
+          issueRepo: '../other-org-repo',
+          details: 'Orphaned',
+          risk: 'high',
+        },
+      ],
+      summary: { publish: 0, update: 0, scaffold: 0, prune: 1, skip: 0 },
+    });
+
+    const result = await apply(plan, config);
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(result.summary.failed).toBe(1);
+    expect(result.results[0].success).toBe(false);
+    expect(result.results[0].error).toMatch(/issueRepo/);
+  });
+
   // --- executeAction dispatch ---
 
   it('returns undefined for unknown action types', async () => {
