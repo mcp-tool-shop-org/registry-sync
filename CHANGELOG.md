@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.1] - 2026-12-01
+
+- fix(config,plan,apply): validate pruneRepo/issueRepo as GitHub repository names (#15) (#18)
+
 ## 1.2.0 (2026-11-07)
 
 ### Added
