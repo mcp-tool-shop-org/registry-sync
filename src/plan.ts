@@ -6,7 +6,7 @@ import type {
   PlannedAction,
   RegistryTarget,
 } from './types.js';
-import { DEFAULT_PRUNE_REPO } from './config.js';
+import { validatePruneRepo } from './config.js';
 
 /**
  * Detects if a repo is a VS Code extension (should not be published to npm).
@@ -133,7 +133,10 @@ export function plan(
 
   // Add orphan prune actions. An orphan has no repo of its own to hold the issue,
   // so it goes to the tracking repo, and the plan says so.
-  const pruneRepo = config.pruneRepo || DEFAULT_PRUNE_REPO;
+  // Re-validated here (not just in loadConfig) so a programmatically built
+  // config that bypasses loadConfig can't smuggle a path-breaking value
+  // into the GitHub issues URL built in apply.ts.
+  const pruneRepo = validatePruneRepo(config.pruneRepo);
   for (const orphan of auditResult.orphans) {
     if (filter !== 'all' && orphan.registry !== filter) continue;
     actions.push({

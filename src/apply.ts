@@ -8,6 +8,7 @@ import type {
 import { fetchGitHub } from './fetch.js';
 import { SyncError } from './errors.js';
 import { getGitHubToken } from './auth.js';
+import { validateRepoName } from './config.js';
 
 export interface ApplyOptions {
   limit?: number;
@@ -90,7 +91,9 @@ async function createIssue(
   const body = buildIssueBody(action);
   const token = getGitHubToken();
   // The plan names the repo that takes the issue when it is not the action's own (prune).
-  const issueRepo = action.issueRepo ?? action.repo;
+  // Re-validated here, since it lands directly in the GitHub API path below and a
+  // caller could build an ApplyAction by hand without going through plan()/loadConfig().
+  const issueRepo = validateRepoName(action.issueRepo ?? action.repo, 'issueRepo');
 
   const res = await fetch(
     `https://api.github.com/repos/${org}/${issueRepo}/issues`,
