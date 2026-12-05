@@ -1,14 +1,16 @@
 # registry-sync: how it works
 
-Mapped at 2026-11-11 from commit b93b0e3 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit f6bb35c by Atlas 1.23.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (40 files), CSS (2), Astro (1) and JavaScript (1). Work enters through 5 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.
 
-## What changed since 2026-10-01 (fae9a7c)
+## What changed since 2026-11-11 (b93b0e3)
 
-Nothing structural changed since 2026-10-01; 25 files changed content.
+- In src/apply.ts, `apply` gained a step, `validateRepoName`, before `getGitHubToken`.
+- In src/apply.ts, `apply` gained a step, `getGitHubToken`, after `validateRepoName`.
+- 12 files changed content, across 4 parts.
 
 ## What comes in
 
@@ -37,6 +39,7 @@ Nothing structural changed since 2026-10-01; 25 files changed content.
    2. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo`, `compareSemver` and `listGhcrPackages`.
    3. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo`, `compareSemver` and `listGhcrPackages`.
    4. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo`, `compareSemver` and `listGhcrPackages`.
+   5. **`apply`** runs, in order: `getGitHubToken`, `validateRepoName` and `getGitHubToken`.
 2. It runs gh.
 3. It uploads coverage to Codecov.
 4. It changes other repositories through the GitHub API.
@@ -88,11 +91,9 @@ People write .claude/, .github/, the repository root, site/ and templates/. Noth
 
 ## Where to start
 
-.github/workflows/ci.yml → src/cli.ts → src/config.ts → src/types.ts
+.github/workflows/ci.yml → src/cli.ts → src/config.ts → src/audit.ts → src/format/json.ts → src/format/markdown.ts → src/format/table.ts → src/plan.ts
 
 Read those in order to follow one pull request end to end.
-
-Beside the path, src/cli.ts also calls src/audit.ts, src/format/json.ts, src/format/markdown.ts, src/format/table.ts and 4 more files.
 
 ## What this map cannot see
 

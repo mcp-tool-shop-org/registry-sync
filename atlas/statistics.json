@@ -83,7 +83,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     },
     {
@@ -115,7 +115,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "test",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     }
   ],
@@ -129,22 +129,17 @@
       },
       {
         "commits": 9,
-        "lines": 228,
+        "lines": 226,
         "path": ".github/workflows/ci.yml"
       },
       {
         "commits": 1,
-        "lines": 8,
-        "path": ".github/workflows/pages.yml"
-      },
-      {
-        "commits": 2,
-        "lines": 14,
+        "lines": 10,
         "path": ".github/workflows/publish.yml"
       },
       {
-        "commits": 6,
-        "lines": 32,
+        "commits": 7,
+        "lines": 36,
         "path": "CHANGELOG.md"
       },
       {
@@ -188,8 +183,8 @@
         "path": "README.zh.md"
       },
       {
-        "commits": 5,
-        "lines": 224,
+        "commits": 6,
+        "lines": 235,
         "path": "atlas/README.md"
       },
       {
@@ -198,18 +193,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 5,
-        "lines": 1236,
+        "commits": 6,
+        "lines": 1283,
         "path": "atlas/page.json"
       },
       {
-        "commits": 5,
-        "lines": 908,
+        "commits": 6,
+        "lines": 1052,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 5,
-        "lines": 3926,
+        "commits": 6,
+        "lines": 4023,
         "path": "atlas/structure.json"
       },
       {
@@ -219,12 +214,12 @@
       },
       {
         "commits": 5,
-        "lines": 2767,
+        "lines": 2739,
         "path": "package-lock.json"
       },
       {
-        "commits": 3,
-        "lines": 12,
+        "commits": 4,
+        "lines": 14,
         "path": "package.json"
       },
       {
@@ -243,8 +238,8 @@
         "path": "site/src/content/docs/handbook/configuration.md"
       },
       {
-        "commits": 1,
-        "lines": 16,
+        "commits": 2,
+        "lines": 21,
         "path": "src/apply.ts"
       },
       {
@@ -258,13 +253,13 @@
         "path": "src/cli.ts"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 47,
         "path": "src/config.ts"
       },
       {
-        "commits": 2,
-        "lines": 21,
+        "commits": 3,
+        "lines": 28,
         "path": "src/plan.ts"
       },
       {
@@ -273,8 +268,8 @@
         "path": "src/types.ts"
       },
       {
-        "commits": 1,
-        "lines": 47,
+        "commits": 2,
+        "lines": 71,
         "path": "test/apply.test.ts"
       },
       {
@@ -293,8 +288,8 @@
         "path": "test/cli.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 8,
+        "commits": 2,
+        "lines": 87,
         "path": "test/config.test.ts"
       },
       {
@@ -303,8 +298,8 @@
         "path": "test/format-diff.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 58,
+        "commits": 3,
+        "lines": 68,
         "path": "test/plan.test.ts"
       },
       {
@@ -318,9 +313,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-11-11T22:32:52.232Z",
+  "generatedAt": "2026-12-05T18:30:42.488Z",
   "generatedFrom": {
-    "commit": "b93b0e3a61b54c5c7c9ba1fba8d46b8fea0c16e7"
+    "commit": "f6bb35c80b6b4caffd491cafe47c962c84e9584a"
   },
   "pairs": [],
   "parameters": {
@@ -333,16 +328,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-11-07T13:48:26-05:00",
+    "headDate": "2026-12-01T07:49:53-05:00",
     "inScopeFiles": 88,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 15,
+    "qualifyingCommits": 17,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-11T18:48:26.000Z",
+    "since": "2026-06-04T12:49:53.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
