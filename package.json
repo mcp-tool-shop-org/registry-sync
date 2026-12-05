@@ -32,7 +32,8 @@
     "build": "tsup",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "verify": "npm run build && node dist/cli.js help",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm run build && node dist/cli.js help",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
