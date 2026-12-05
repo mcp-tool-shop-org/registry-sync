@@ -1,16 +1,14 @@
 # registry-sync: how it works
 
-Mapped at 2026-12-05 from commit f6bb35c by Atlas 1.23.0.
+Mapped at 2026-12-05 from commit 8a1f5ee by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (40 files), CSS (2), Astro (1) and JavaScript (1). Work enters through 5 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.
 
-## What changed since 2026-11-11 (b93b0e3)
+## What changed since 2026-12-05 (f6bb35c)
 
-- In src/apply.ts, `apply` gained a step, `validateRepoName`, before `getGitHubToken`.
-- In src/apply.ts, `apply` gained a step, `getGitHubToken`, after `validateRepoName`.
-- 12 files changed content, across 4 parts.
+Nothing structural changed since 2026-12-05; 2 files changed content.
 
 ## What comes in
 
@@ -91,9 +89,11 @@ People write .claude/, .github/, the repository root, site/ and templates/. Noth
 
 ## Where to start
 
-.github/workflows/ci.yml → src/cli.ts → src/config.ts → src/audit.ts → src/format/json.ts → src/format/markdown.ts → src/format/table.ts → src/plan.ts
+.github/workflows/ci.yml → src/cli.ts → src/config.ts → src/types.ts
 
 Read those in order to follow one pull request end to end.
+
+Beside the path, src/cli.ts also calls src/audit.ts, src/format/json.ts, src/format/markdown.ts, src/format/table.ts and 4 more files.
 
 ## What this map cannot see
 

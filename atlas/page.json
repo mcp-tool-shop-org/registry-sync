@@ -29,44 +29,32 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 12,
+      "assigned": 0,
+      "changed": 2,
       "moved": 0,
-      "parts": 4,
-      "removed": 0
+      "parts": 2,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "sequence",
-        "sentence": "In src/apply.ts, `apply` gained a step, `validateRepoName`, before `getGitHubToken`.",
-        "subjects": [
-          "src/apply.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/apply.ts, `apply` gained a step, `getGitHubToken`, after `validateRepoName`.",
-        "subjects": [
-          "src/apply.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "12 files changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-05; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b93b0e3a61b54c5c7c9ba1fba8d46b8fea0c16e7",
-      "generatedAt": "2026-11-11T22:32:52.232Z"
+      "commit": "f6bb35c80b6b4caffd491cafe47c962c84e9584a",
+      "generatedAt": "2026-12-05T18:30:42.488Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "f6bb35c80b6b4caffd491cafe47c962c84e9584a",
+  "commit": "8a1f5eef1a6c126deedcf421c285412fa218fb24",
   "defaultBranch": "main",
   "derived": "7 parts, mostly TypeScript (40 files), CSS (2), Astro (1) and JavaScript (1). Work enters through 5 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.",
   "doors": [
@@ -251,9 +239,9 @@
       "to": "src"
     }
   ],
-  "engine": "1.23.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T18:30:42.488Z",
+  "generatedAt": "2026-12-05T20:44:02.420Z",
   "limits": [
     "4 writes and 4 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.",
@@ -575,16 +563,27 @@
       ]
     }
   ],
+  "startBeside": [
+    {
+      "files": [
+        "src/audit.ts",
+        "src/format/json.ts",
+        "src/format/markdown.ts",
+        "src/format/table.ts",
+        "src/plan.ts",
+        "src/apply.ts",
+        "src/diff.ts",
+        "src/format/diff.ts"
+      ],
+      "from": "src/cli.ts"
+    }
+  ],
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
     "src/cli.ts",
     "src/config.ts",
-    "src/audit.ts",
-    "src/format/json.ts",
-    "src/format/markdown.ts",
-    "src/format/table.ts",
-    "src/plan.ts"
+    "src/types.ts"
   ],
   "summary": null,
   "summaryFrom": null,
@@ -592,6 +591,7 @@
   "testedBy": {
     "src": 16
   },
+  "testedCodeParts": 1,
   "unnamedWrites": 0,
   "unread": [],
   "unreadFiles": 0,
