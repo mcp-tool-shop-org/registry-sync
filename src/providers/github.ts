@@ -1,4 +1,5 @@
 import { fetchGitHub, fetchGitHubPaginated } from '../fetch.js';
+import { validateRepoName } from '../config.js';
 import type { RepoInfo } from '../types.js';
 
 // --- Raw GitHub API response shapes ---
@@ -24,8 +25,9 @@ interface GitHubContent {
 // --- Public API ---
 
 export async function listOrgRepos(org: string): Promise<RepoInfo[]> {
+  const validOrg = validateRepoName(org, 'org');
   const raw = await fetchGitHubPaginated<GitHubRepo>(
-    `/orgs/${org}/repos?per_page=100&type=sources&sort=full_name`,
+    `/orgs/${validOrg}/repos?per_page=100&type=sources&sort=full_name`,
   );
 
   return raw
@@ -49,8 +51,15 @@ export async function readFileContent(
   repo: string,
   path: string,
 ): Promise<string | null> {
+  const validOwner = validateRepoName(owner, 'owner');
+  const validRepo = validateRepoName(repo, 'repo');
+  const encodedPath = path
+    .split('/')
+    .filter((seg) => seg.length > 0)
+    .map(encodeURIComponent)
+    .join('/');
   const data = await fetchGitHub<GitHubContent>(
-    `/repos/${owner}/${repo}/contents/${path}`,
+    `/repos/${validOwner}/${validRepo}/contents/${encodedPath}`,
   );
   if (!data || data.type !== 'file' || !data.content) return null;
   return Buffer.from(data.content, 'base64').toString('utf-8');
@@ -72,7 +81,11 @@ export async function readPackageJson(
   const content = await readFileContent(owner, repo, 'package.json');
   if (!content) return null;
   try {
-    return JSON.parse(content) as ParsedPackageJson;
+    const parsed: unknown = JSON.parse(content);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return null;
+    }
+    return parsed as ParsedPackageJson;
   } catch {
     return null;
   }
@@ -82,8 +95,10 @@ export async function hasDockerfile(
   owner: string,
   repo: string,
 ): Promise<boolean> {
+  const validOwner = validateRepoName(owner, 'owner');
+  const validRepo = validateRepoName(repo, 'repo');
   const data = await fetchGitHub<GitHubContent>(
-    `/repos/${owner}/${repo}/contents/Dockerfile`,
+    `/repos/${validOwner}/${validRepo}/contents/Dockerfile`,
   );
   return data !== null;
 }

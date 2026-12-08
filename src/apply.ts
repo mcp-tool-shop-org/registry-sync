@@ -90,13 +90,14 @@ async function createIssue(
   const title = titleMap[action.type] || `registry-sync: ${action.type}`;
   const body = buildIssueBody(action);
   const token = getGitHubToken();
+  const validOrg = validateRepoName(org, 'org');
   // The plan names the repo that takes the issue when it is not the action's own (prune).
   // Re-validated here, since it lands directly in the GitHub API path below and a
   // caller could build an ApplyAction by hand without going through plan()/loadConfig().
   const issueRepo = validateRepoName(action.issueRepo ?? action.repo, 'issueRepo');
 
   const res = await fetch(
-    `https://api.github.com/repos/${org}/${issueRepo}/issues`,
+    `https://api.github.com/repos/${validOrg}/${issueRepo}/issues`,
     {
       method: 'POST',
       headers: {
@@ -116,7 +117,7 @@ async function createIssue(
   if (!res.ok) {
     if (res.status === 422) {
       const retry = await fetch(
-        `https://api.github.com/repos/${org}/${issueRepo}/issues`,
+        `https://api.github.com/repos/${validOrg}/${issueRepo}/issues`,
         {
           method: 'POST',
           headers: {
@@ -131,7 +132,7 @@ async function createIssue(
       if (!retry.ok) {
         throw new SyncError(
           'APPLY_FAILED',
-          `Failed to create issue on ${org}/${issueRepo}: ${retry.status}`,
+          `Failed to create issue on ${validOrg}/${issueRepo}: ${retry.status}`,
           'Check token has repo write permissions',
         );
       }
@@ -140,7 +141,7 @@ async function createIssue(
     }
     throw new SyncError(
       'APPLY_FAILED',
-      `Failed to create issue on ${org}/${issueRepo}: ${res.status}`,
+      `Failed to create issue on ${validOrg}/${issueRepo}: ${res.status}`,
       'Check token has repo write permissions',
     );
   }
@@ -200,18 +201,23 @@ async function createWorkflowPR(
   action: PlannedAction,
 ): Promise<string> {
   const token = getGitHubToken();
-  const repo = action.repo;
+  const validOrg = validateRepoName(org, 'org');
+  const repo = validateRepoName(action.repo, 'repo');
   const branchName = 'registry-sync/add-publish-workflow';
 
   const repoData = await fetchGitHub<{ default_branch: string }>(
-    `/repos/${org}/${repo}`,
+    `/repos/${validOrg}/${repo}`,
   );
   if (!repoData) {
-    throw new SyncError('APPLY_FAILED', `Repo ${org}/${repo} not found`, '');
+    throw new SyncError('APPLY_FAILED', `Repo ${validOrg}/${repo} not found`, '');
   }
 
+  const encodedBranch = repoData.default_branch
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/');
   const refData = await fetchGitHub<{ object: { sha: string } }>(
-    `/repos/${org}/${repo}/git/ref/heads/${repoData.default_branch}`,
+    `/repos/${validOrg}/${repo}/git/ref/heads/${encodedBranch}`,
   );
   if (!refData) {
     throw new SyncError('APPLY_FAILED', `Could not get ref for ${repo}`, '');
@@ -219,7 +225,7 @@ async function createWorkflowPR(
   const baseSha = refData.object.sha;
 
   const createRef = await fetch(
-    `https://api.github.com/repos/${org}/${repo}/git/refs`,
+    `https://api.github.com/repos/${validOrg}/${repo}/git/refs`,
     {
       method: 'POST',
       headers: {
@@ -245,7 +251,7 @@ async function createWorkflowPR(
 
   const workflowContent = generatePublishWorkflow();
   const contentRes = await fetch(
-    `https://api.github.com/repos/${org}/${repo}/contents/.github/workflows/publish.yml`,
+    `https://api.github.com/repos/${validOrg}/${repo}/contents/.github/workflows/publish.yml`,
     {
       method: 'PUT',
       headers: {
@@ -271,7 +277,7 @@ async function createWorkflowPR(
   }
 
   const prRes = await fetch(
-    `https://api.github.com/repos/${org}/${repo}/pulls`,
+    `https://api.github.com/repos/${validOrg}/${repo}/pulls`,
     {
       method: 'POST',
       headers: {

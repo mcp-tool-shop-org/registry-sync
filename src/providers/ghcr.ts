@@ -1,4 +1,5 @@
 import { fetchGitHub, fetchGitHubPaginated } from '../fetch.js';
+import { validateRepoName } from '../config.js';
 import type { ContainerPackage } from '../types.js';
 
 interface GitHubPackage {
@@ -26,9 +27,10 @@ function toContainerPackage(p: GitHubPackage): ContainerPackage {
 export async function listGhcrPackages(
   org: string,
 ): Promise<ContainerPackage[]> {
+  const validOrg = validateRepoName(org, 'org');
   try {
     const raw = await fetchGitHubPaginated<GitHubPackage>(
-      `/orgs/${org}/packages?package_type=container&per_page=100`,
+      `/orgs/${validOrg}/packages?package_type=container&per_page=100`,
     );
     return raw.map(toContainerPackage);
   } catch {
@@ -44,8 +46,9 @@ export async function getGhcrPackage(
   org: string,
   name: string,
 ): Promise<ContainerPackage | null> {
+  const validOrg = validateRepoName(org, 'org');
   const data = await fetchGitHub<GitHubPackage>(
-    `/orgs/${org}/packages/container/${encodeURIComponent(name)}`,
+    `/orgs/${validOrg}/packages/container/${encodeURIComponent(name)}`,
   );
   if (!data) return null;
   return toContainerPackage(data);

@@ -46,16 +46,16 @@ export function parseArgs(argv: string[]): ParsedArgs {
     const arg = argv[i];
     switch (arg) {
       case '--org':
-        args.org = argv[++i];
+        if (i + 1 < argv.length) args.org = argv[++i];
         break;
       case '--format':
       case '-f':
-        args.format = argv[++i] as OutputFormat;
+        if (i + 1 < argv.length) args.format = argv[++i] as OutputFormat;
         break;
       case '--target':
       case '--type':
       case '-t':
-        args.target = argv[++i] as RegistryTarget | 'all';
+        if (i + 1 < argv.length) args.target = argv[++i] as RegistryTarget | 'all';
         break;
       case '--confirm':
         args.confirm = true;
@@ -74,16 +74,16 @@ export function parseArgs(argv: string[]): ParsedArgs {
         break;
       }
       case '--from': {
-        args.from = argv[++i];
+        if (i + 1 < argv.length) args.from = argv[++i];
         break;
       }
       case '--before': {
-        args.before = argv[++i];
+        if (i + 1 < argv.length) args.before = argv[++i];
         break;
       }
       case '--out':
       case '-o':
-        args.out = argv[++i];
+        if (i + 1 < argv.length) args.out = argv[++i];
         break;
       case '--limit': {
         const val = parseInt(argv[++i], 10);
@@ -121,15 +121,38 @@ export function parseArgs(argv: string[]): ParsedArgs {
 export function loadAuditFromFile(filePath: string): AuditResult {
   try {
     const raw = readFileSync(filePath, 'utf-8');
-    const data = JSON.parse(raw) as AuditResult;
-    if (!data.org || !data.rows) {
+    const data: unknown = JSON.parse(raw);
+    const isObj = typeof data === 'object' && data !== null && !Array.isArray(data);
+    const record = isObj ? (data as Record<string, unknown>) : null;
+    const validRows =
+      record !== null &&
+      Array.isArray(record.rows) &&
+      record.rows.every(
+        (r) =>
+          typeof r === 'object' &&
+          r !== null &&
+          typeof (r as Record<string, unknown>).repo === 'object' &&
+          (r as Record<string, unknown>).repo !== null &&
+          typeof ((r as Record<string, unknown>).repo as Record<string, unknown>).name === 'string' &&
+          Array.isArray((r as Record<string, unknown>).presence),
+      );
+    if (
+      !record ||
+      typeof record.org !== 'string' ||
+      record.org.length === 0 ||
+      !validRows ||
+      (record.orphans !== undefined && !Array.isArray(record.orphans))
+    ) {
       throw new SyncError(
         'INPUT_INVALID_FILE',
         `File ${filePath} is not a valid audit result`,
         'Run "registry-sync audit --json -o audit.json" first',
       );
     }
-    return data;
+    return {
+      ...(record as unknown as AuditResult),
+      orphans: Array.isArray(record.orphans) ? record.orphans : [],
+    };
   } catch (err) {
     if (err instanceof SyncError) throw err;
     throw new SyncError(

@@ -1,4 +1,4 @@
-import type { DiffResult, DiffEntry, DriftChange } from '../types.js';
+import type { DiffResult, DriftChange } from '../types.js';
 
 // --- Table (ANSI) ---
 
@@ -11,6 +11,7 @@ const DIM = '\x1b[2m';
 const RESET = '\x1b[0m';
 
 function pad(str: string, len: number): string {
+  // eslint-disable-next-line no-control-regex
   const stripped = str.replace(/\x1b\[[0-9;]*m/g, '');
   const diff = len - stripped.length;
   return diff > 0 ? str + ' '.repeat(diff) : str;
