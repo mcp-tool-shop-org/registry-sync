@@ -7,7 +7,6 @@ import type {
   DriftChange,
   DriftStatus,
   RegistryTarget,
-  OrphanEntry,
 } from './types.js';
 
 const ACTIONABLE: Set<DriftStatus> = new Set(['behind', 'missing', 'ahead']);
@@ -68,8 +67,8 @@ function describeChange(
 /** All registries that appear in either audit. */
 function collectRegistries(before: AuditResult, after: AuditResult): Set<RegistryTarget> {
   const registries = new Set<RegistryTarget>();
-  for (const row of [...before.rows, ...after.rows]) {
-    for (const p of row.presence) {
+  for (const row of [...(before.rows ?? []), ...(after.rows ?? [])]) {
+    for (const p of row.presence ?? []) {
       registries.add(p.registry);
     }
   }
@@ -77,11 +76,16 @@ function collectRegistries(before: AuditResult, after: AuditResult): Set<Registr
 }
 
 export function diff(before: AuditResult, after: AuditResult): DiffResult {
+  const beforeRows = before.rows ?? [];
+  const afterRows = after.rows ?? [];
+  const beforeOrphansList = before.orphans ?? [];
+  const afterOrphansList = after.orphans ?? [];
+
   const beforeMap = new Map<string, AuditRow>();
-  for (const row of before.rows) beforeMap.set(row.repo.name, row);
+  for (const row of beforeRows) beforeMap.set(row.repo.name, row);
 
   const afterMap = new Map<string, AuditRow>();
-  for (const row of after.rows) afterMap.set(row.repo.name, row);
+  for (const row of afterRows) afterMap.set(row.repo.name, row);
 
   const allRepos = new Set([...beforeMap.keys(), ...afterMap.keys()]);
   const registries = collectRegistries(before, after);
@@ -125,17 +129,17 @@ export function diff(before: AuditResult, after: AuditResult): DiffResult {
     const oa = changeOrder[a.change];
     const ob = changeOrder[b.change];
     if (oa !== ob) return oa - ob;
-    return a.repo.localeCompare(b.repo);
+    return a.repo.localeCompare(b.repo) || a.registry.localeCompare(b.registry);
   });
 
   // Orphan diff
-  const beforeOrphans = new Set(before.orphans.map((o) => `${o.registry}:${o.packageName}`));
-  const afterOrphans = new Set(after.orphans.map((o) => `${o.registry}:${o.packageName}`));
+  const beforeOrphans = new Set(beforeOrphansList.map((o) => `${o.registry}:${o.packageName}`));
+  const afterOrphans = new Set(afterOrphansList.map((o) => `${o.registry}:${o.packageName}`));
 
-  const addedOrphans = after.orphans.filter(
+  const addedOrphans = afterOrphansList.filter(
     (o) => !beforeOrphans.has(`${o.registry}:${o.packageName}`),
   );
-  const removedOrphans = before.orphans.filter(
+  const removedOrphans = beforeOrphansList.filter(
     (o) => !afterOrphans.has(`${o.registry}:${o.packageName}`),
   );
 

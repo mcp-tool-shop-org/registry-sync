@@ -1,14 +1,19 @@
 /**
  * Minimal semver comparison. Handles major.minor.patch only.
- * Pre-release suffixes are stripped before comparison.
+ * Pre-release suffixes and build metadata are stripped before comparison.
  */
 
+const DECIMAL_INT_RE = /^\d+$/;
+
 function parse(version: string): [number, number, number] | null {
+  if (typeof version !== 'string') return null;
   const clean = version.replace(/^v/, '').split('-')[0].split('+')[0];
   const parts = clean.split('.');
   if (parts.length < 3) return null;
-  const nums = parts.slice(0, 3).map(Number);
-  if (nums.some(isNaN)) return null;
+  const firstThree = parts.slice(0, 3);
+  if (firstThree.some((part) => !DECIMAL_INT_RE.test(part))) return null;
+  const nums = firstThree.map(Number);
+  if (nums.some((n) => !Number.isSafeInteger(n))) return null;
   return nums as [number, number, number];
 }
 

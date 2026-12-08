@@ -5,15 +5,23 @@
 | Version | Supported |
 |---------|-----------|
 | 1.x     | Yes       |
+| < 1.0   | No        |
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability, please report it responsibly:
 
-1. **Do not** open a public GitHub issue
-2. Email: 64996768+mcp-tool-shop@users.noreply.github.com
-3. Include: description, reproduction steps, impact assessment
-4. Expected response: within 72 hours
+1. **Do not** open a public GitHub issue.
+2. Submit a private report via [GitHub Security Advisories](https://github.com/mcp-tool-shop-org/registry-sync/security/advisories/new) (preferred) or email **64996768+mcp-tool-shop@users.noreply.github.com**.
+3. Include: description, reproduction steps, affected version, and impact assessment.
+
+### Response & Disclosure SLAs
+
+| Action | Target |
+|--------|--------|
+| Initial triage & acknowledgement | 48 hours |
+| Severity assessment | 7 days |
+| Coordinated disclosure window | 90 days |
 
 ## Security Model
 

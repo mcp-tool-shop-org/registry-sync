@@ -135,12 +135,21 @@ export async function fetchGitHubPaginated<T>(path: string): Promise<T[]> {
     const data = (await res.json()) as T[];
     results.push(...data);
 
-    // Parse Link header for next page
+    // Parse Link header for next page (restrict to the GitHub API origin to prevent token leakage)
     const link: string | null = res.headers.get('link');
     url = null;
     if (link) {
       const match: RegExpMatchArray | null = link.match(/<([^>]+)>;\s*rel="next"/);
-      if (match) url = match[1];
+      if (match) {
+        try {
+          const nextUrl = new URL(match[1]);
+          if (nextUrl.origin === 'https://api.github.com') {
+            url = nextUrl.toString();
+          }
+        } catch {
+          // Ignore malformed Link URLs
+        }
+      }
     }
   }
 

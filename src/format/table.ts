@@ -4,12 +4,12 @@ const BOLD = '\x1b[1m';
 const GREEN = '\x1b[32m';
 const YELLOW = '\x1b[33m';
 const RED = '\x1b[31m';
-const CYAN = '\x1b[36m';
 const DIM = '\x1b[2m';
 const RESET = '\x1b[0m';
 
 function pad(str: string, len: number): string {
   // Strip ANSI for length calculation
+  // eslint-disable-next-line no-control-regex
   const stripped = str.replace(/\x1b\[[0-9;]*m/g, '');
   const diff = len - stripped.length;
   return diff > 0 ? str + ' '.repeat(diff) : str;

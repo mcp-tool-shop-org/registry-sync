@@ -47,6 +47,55 @@ export function validatePruneRepo(value: unknown): string {
   return validateRepoName(value, 'pruneRepo');
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateExcludeList(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
+    throw new SyncError(
+      'CONFIG_INVALID',
+      'Invalid exclude: must be an array of strings',
+      'Set "exclude" to an array of repository name strings.',
+    );
+  }
+  return [...value];
+}
+
+function validateTargetEnabled(
+  targets: unknown,
+  key: 'npm' | 'ghcr',
+  fallback: boolean,
+): boolean {
+  if (targets === undefined) return fallback;
+  if (!isPlainObject(targets)) {
+    throw new SyncError(
+      'CONFIG_INVALID',
+      'Invalid targets: must be an object',
+      'Set "targets" to an object with optional "npm" and "ghcr" settings.',
+    );
+  }
+  const entry = targets[key];
+  if (entry === undefined) return fallback;
+  if (!isPlainObject(entry)) {
+    throw new SyncError(
+      'CONFIG_INVALID',
+      `Invalid targets.${key}: must be an object`,
+      `Set "targets.${key}" to an object like { "enabled": true }.`,
+    );
+  }
+  if (entry.enabled === undefined) return fallback;
+  if (typeof entry.enabled !== 'boolean') {
+    throw new SyncError(
+      'CONFIG_INVALID',
+      `Invalid targets.${key}.enabled: must be a boolean`,
+      `Set "targets.${key}.enabled" to true or false.`,
+    );
+  }
+  return entry.enabled;
+}
+
 export function defaultConfig(): SyncConfig {
   return {
     org: 'mcp-tool-shop-org',
@@ -66,15 +115,26 @@ export function loadConfig(startDir?: string): SyncConfig {
 
   try {
     const raw = readFileSync(filePath, 'utf-8');
-    const parsed = JSON.parse(raw) as Partial<SyncConfig>;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) {
+      throw new SyncError(
+        'CONFIG_INVALID',
+        `Invalid config in ${filePath}: root must be a JSON object`,
+        'Ensure the config file contains a JSON object.',
+      );
+    }
+
     const defaults = defaultConfig();
+    const org =
+      parsed.org === undefined ? defaults.org : validateRepoName(parsed.org, 'org');
+    const exclude = validateExcludeList(parsed.exclude) ?? defaults.exclude;
 
     return {
-      org: parsed.org || defaults.org,
-      exclude: parsed.exclude || defaults.exclude,
+      org,
+      exclude,
       targets: {
-        npm: { enabled: parsed.targets?.npm?.enabled ?? defaults.targets.npm.enabled },
-        ghcr: { enabled: parsed.targets?.ghcr?.enabled ?? defaults.targets.ghcr.enabled },
+        npm: { enabled: validateTargetEnabled(parsed.targets, 'npm', defaults.targets.npm.enabled) },
+        ghcr: { enabled: validateTargetEnabled(parsed.targets, 'ghcr', defaults.targets.ghcr.enabled) },
       },
       pruneRepo: validatePruneRepo(parsed.pruneRepo),
     };
@@ -91,7 +151,6 @@ export function loadConfig(startDir?: string): SyncConfig {
 
 function findConfigUp(startDir: string): string | null {
   let dir = startDir;
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     const candidate = join(dir, CONFIG_FILENAME);
     if (existsSync(candidate)) return candidate;
