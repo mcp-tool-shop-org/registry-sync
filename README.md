@@ -14,6 +14,7 @@
   <a href="https://github.com/mcp-tool-shop-org/registry-sync/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
   <a href="https://mcp-tool-shop-org.github.io/registry-sync/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/registry-sync"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/registry-sync/badge" alt="OpenSSF Scorecard" /></a>
+  <a href="https://www.bestpractices.dev/projects/17784"><img src="https://www.bestpractices.dev/projects/17784/badge" alt="OpenSSF Best Practices" /></a>
 </p>
 
 Desired-state sync engine for multi-registry package publishing. Audits your GitHub org against npmjs and GHCR, detects version drift, finds orphaned packages, and generates action plans — like Terraform for package registries.
