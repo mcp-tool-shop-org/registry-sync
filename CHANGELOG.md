@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.2] - 2026-12-08
+
+### Security
+- Add OpenSSF Scorecard workflow, supply-chain action pinning, Dependabot configuration, and OpenSSF Best Practices hardening (#23, #24, #25)
+- Upgrade `site/` dependencies (`astro` ^7.4.14, `@astrojs/starlight` ^0.43.2) to resolve audit vulnerabilities (#20)
+
+### Tests & Tooling
+- Add property-based fuzzing suite (`fast-check`) and strict ESLint / TypeScript checks (#21, #24)
+- Pin `@dogfood-lab/atlas` to `1.28.0` and wire `typecheck` into `verify` (#21, #22)
+
 ## [1.2.1] - 2026-12-01
 
 - fix(config,plan,apply): validate pruneRepo/issueRepo as GitHub repository names (#15) (#18)
