@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.3] - 2026-12-29
+
+### Performance
+- Replace global serial fetch locks and fixed source delays with a per-source reactive cooldown gate (`pausedUntil`, `resetCooldowns`, `parseRetryAfterMs`) supporting numeric and HTTP-date `Retry-After`, `429`, and GitHub `403` secondary rate limits while preserving immediate `GITHUB_RATE_LIMIT` errors on `x-ratelimit-remaining: 0` (#28)
+- Run `readPackageJson` and `hasDockerfile` concurrently per repo in `audit()`, switch `hasDockerfile` to `HEAD`, query npm's compact `/latest` endpoint, and propagate `defaultBranch` on `scaffold-workflow` actions to eliminate redundant repo lookups (#28)
+
+### Accessibility & Site
+- Upgrade `site/` to `@mcptoolshop/site-theme` `^2.4.1`, add scoped dark/light a11y contrast tokens and `Search.astro` label sync, and add `test/site-a11y.test.ts` regression coverage (#27)
+
+### Security & Tooling
+- Update transitive `vite` devDependency lockfile to resolve `GHSA-p4f5-76q4-ffq7` and ratchet coverage floors (`lines 99`, `branches 95.05`, `functions 99.31`, `statements 98.62`) (#28)
+
 ## [1.2.2] - 2026-12-08
 
 ### Security

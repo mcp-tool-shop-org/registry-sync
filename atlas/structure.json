@@ -91,7 +91,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "2f3f9ecc0cf598fe6e7ef9295a878abdfa650e94b902b304dee3a31b9cf97939",
+          "hash": "301b4873c417d7f5d5f34878cc280a1f5dd0a4f377e7265e60ae60dfded9ec47",
           "path": "CHANGELOG.md"
         },
         {
@@ -195,11 +195,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "afc411d81bfdc9173cfb78b4388a93a9a92b43cbfa74b909265e22e3118b10a8",
+          "hash": "2e1847a464bfc572870de96df757605fb6a78ff3f4acd4657c5b2ba4d8774573",
           "path": "package-lock.json"
         },
         {
-          "hash": "136b87d95a0c3d975896408c06aa367b53dd3e82a1696013be89042e59257cb4",
+          "hash": "bb3abca2d6bf761c2c6ce0a0cbc0aa994bc9f02ed2df0d4845faf80b75748499",
           "path": "package.json"
         },
         {
@@ -231,7 +231,7 @@
           "path": "tsup.config.ts"
         },
         {
-          "hash": "84457be90526dd6063e3030d9a0bbd9dabe7eff490c7d76da04ee8b8fcaa8aab",
+          "hash": "d43bc546f37f6e2413f59e51e516d78d8d993beccc81f6cb54f43671eeeca01e",
           "importNames": [
             {
               "form": "import",
@@ -612,30 +612,30 @@
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 212
+              "line": 214
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 223
+              "line": 227
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 245
+              "line": 249
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 272
+              "line": 276
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 299
+              "line": 303
             }
           ],
-          "hash": "a9f10ac1a6a6f8c688aaa626daed8484877c0f15eedddbd2d4475eb917b80c81",
+          "hash": "cd6ee5d54c35de3bb8cd6a47d2fc7c52c7a2ac63edafbfdbb764028984fe434b",
           "importsFiles": [
             "src/auth.ts",
             "src/config.ts",
@@ -777,7 +777,7 @@
           "exports": [
             "audit"
           ],
-          "hash": "f1363125d055dc2939bc94f2a1744007029151c5a44d14aaeb1f9bbca3e43389",
+          "hash": "1269b1ef97496e08f4af9a1148b36994995bcc9c239e7984a56213ff8db2cc7f",
           "importsFiles": [
             "src/fetch.ts",
             "src/providers/ghcr.ts",
@@ -1319,7 +1319,7 @@
                 {
                   "inner": [
                     {
-                      "line": 139,
+                      "line": 140,
                       "name": "validatePruneRepo",
                       "target": {
                         "file": "src/config.ts"
@@ -1427,7 +1427,7 @@
                 {
                   "inner": [
                     {
-                      "line": 139,
+                      "line": 140,
                       "name": "validatePruneRepo",
                       "target": {
                         "file": "src/config.ts"
@@ -1622,46 +1622,44 @@
             "fetchGitHub",
             "fetchGitHubPaginated",
             "fetchNpm",
-            "pLimit"
+            "headGitHub",
+            "pLimit",
+            "parseRetryAfterMs",
+            "resetCooldowns"
           ],
           "failurePaths": [
             {
-              "in": "fetchGitHub",
+              "in": "githubRequest",
               "kind": "catch",
-              "line": 67
+              "line": 103
             },
             {
-              "in": "fetchGitHub",
+              "in": "githubRequest",
               "kind": "throw",
-              "line": 82
+              "line": 118
             },
             {
-              "in": "fetchGitHub",
+              "in": "githubRequest",
               "kind": "throw",
-              "line": 105
-            },
-            {
-              "in": "fetchGitHubPaginated",
-              "kind": "throw",
-              "line": 128
+              "line": 167
             },
             {
               "in": "fetchGitHubPaginated",
               "kind": "catch",
-              "line": 149
+              "line": 203
             },
             {
               "in": "fetchNpm",
               "kind": "catch",
-              "line": 172
+              "line": 226
             },
             {
               "in": "fetchNpm",
               "kind": "throw",
-              "line": 193
+              "line": 256
             }
           ],
-          "hash": "4fae948a168bff1aa13fda0e7eda960d7e0e6a45e817f26d7f162bc1a14185bb",
+          "hash": "ba21a2e84293e588b5713bf42e9fd86a86b1fa699c25588d75f74c9c5c023aec",
           "importOrder": [
             "src/errors.ts",
             "src/auth.ts"
@@ -1751,7 +1749,7 @@
           "exports": [
             "plan"
           ],
-          "hash": "893f276f2f3c18279204df4bfe50e232d6f2566dafc0383330fed25ed9f58a06",
+          "hash": "806c923d933c6c4246dfd412e7d0cfbf07809ff2ee6b69fe2a872644b7b042f8",
           "importsFiles": [
             "src/config.ts",
             "src/types.ts"
@@ -1761,7 +1759,7 @@
             {
               "calls": [
                 {
-                  "line": 139,
+                  "line": 140,
                   "name": "validatePruneRepo",
                   "target": {
                     "file": "src/config.ts"
@@ -1814,7 +1812,7 @@
               "line": 89
             }
           ],
-          "hash": "f308d7133742ad46a41c443d854405b2726ce48dec53e387b6b3cf884f145603",
+          "hash": "2574726f1e99a857229c256b727d2604ef5598bbb51047cf0c70fd42af80d5c4",
           "importOrder": [
             "src/fetch.ts",
             "src/config.ts",
@@ -1831,7 +1829,7 @@
           "exports": [
             "getNpmPackageInfo"
           ],
-          "hash": "33c18664a63c2a97be485db86d836597f3d7f5898cf91d47999b10c803f3396b",
+          "hash": "1168f111edd7e0db03616090e34153c45885c9af4f251cd3810ab96ef6bde827",
           "importsFiles": [
             "src/fetch.ts",
             "src/types.ts"
@@ -1847,7 +1845,7 @@
           "path": "src/semver.ts"
         },
         {
-          "hash": "2c936c2e45d6e792d16c6eb476098036afd730d683e808cec780d0922bea2234",
+          "hash": "328eead03803a057aa384d0a0622984b688f6a94851cf97439b8577bdd45e841",
           "path": "src/types.ts"
         }
       ],
@@ -1859,7 +1857,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 4,
+          "reads": 3,
           "where": [
             "caller"
           ],
@@ -1888,7 +1886,7 @@
           "writes": 0
         }
       ],
-      "outsideReads": 7,
+      "outsideReads": 6,
       "outsideWrites": 4,
       "role": "code",
       "testRunners": [
@@ -1937,7 +1935,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "7c6af33606e2cc5b210c9ce0f285f32aad7c8b97d933566fbe6bc97da51d3501",
+          "hash": "b9ac49d5061b870134075e456d3d73dc09354dea092b5fded3866186a25abd70",
           "importNames": [
             {
               "form": "import",
@@ -1982,7 +1980,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "323d3034c99e5a012116b33b711ac7443a0ad440c342b5fd9e26d5abb4dc07ce",
+          "hash": "462ddbf339c4c3a4a7cdd0e45e1835a4f61e8515961a2bbad39e78786edcea44",
           "importNames": [
             {
               "form": "import",
@@ -2280,7 +2278,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "f341ee511b6802e8e9c06197b01be043d70bf7e7dfa20a88bd9b769339a265e7",
+          "hash": "7af69c816696c1a8ed65b73b4534407cba63b938b74dd97b714cddaa1c87831c",
           "importNames": [
             {
               "form": "import",
@@ -2494,7 +2492,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "be78943374cfd32ce216d594d918b4d17dfd50c5c7410d183a93cb66c42a7962",
+          "hash": "3e4109c086930ba480ef28c9afefee29eed586bb9e676b9d2759c39d9c126251",
           "importNames": [
             {
               "form": "import",
@@ -2574,7 +2572,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "05f84c977115670abc23bba673cab4b3ad9ce382eca9a71fca631fae8a878978",
+          "hash": "56b6b3916738d02a8892c96517de586006675cbc1a9e5626170da7a274da06dc",
           "importNames": [
             {
               "form": "import",
@@ -2619,7 +2617,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "d2c162dc326c43763e62059e78e605d6d984b0e929ea93d8728feebd7981df6d",
+          "hash": "503901815a478c00e88de6249961b4090d0c886620a51645eb42764f1e72b227",
           "importNames": [
             {
               "form": "import",
@@ -3531,7 +3529,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "342007cbb0cf0383f6c2b347a0b563aacbbf7194",
+    "commit": "33cd1d7f2ec071dfb600ea977f1c0f54152e98c1",
     "tracked": 90
   },
   "landings": [
@@ -3687,7 +3685,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.2.2"
+      "version": "1.2.3"
     },
     {
       "name": "site",
@@ -3852,7 +3850,7 @@
       "name": "@mcptoolshop/registry-sync",
       "purl": "pkg:npm/%40mcptoolshop/registry-sync",
       "repository": "https://github.com/mcp-tool-shop-org/registry-sync",
-      "version": "1.2.2"
+      "version": "1.2.3"
     }
   ],
   "submodules": [],

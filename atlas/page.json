@@ -28,84 +28,33 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 7,
+      "added": 0,
       "assigned": 0,
-      "changed": 24,
+      "changed": 17,
       "moved": 0,
-      "parts": 5,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `eslint.config.mjs` and `tsconfig.json`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks src/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Publish now also checks src/.",
-        "subjects": [
-          ".github/workflows/publish.yml",
-          "src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "README.md is now also read by test/fuzz.test.ts.",
-        "subjects": [
-          "README.md",
-          "test/fuzz.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "package.json is now also read by test/site-a11y.test.ts.",
-        "subjects": [
-          "package.json",
-          "test/site-a11y.test.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In src/apply.ts, `apply` gained a step, `validateRepoName`, after `getGitHubToken`.",
-        "subjects": [
-          "src/apply.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "7 files added and 24 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-29; 17 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8a1f5eef1a6c126deedcf421c285412fa218fb24",
-      "generatedAt": "2026-12-05T20:44:02.420Z"
+      "commit": "342007cbb0cf0383f6c2b347a0b563aacbbf7194",
+      "generatedAt": "2026-12-29T18:15:43.700Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "342007cbb0cf0383f6c2b347a0b563aacbbf7194",
+  "commit": "33cd1d7f2ec071dfb600ea977f1c0f54152e98c1",
   "defaultBranch": "main",
   "derived": "7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.",
   "doors": [
@@ -319,9 +268,9 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T18:15:43.700Z",
+  "generatedAt": "2026-12-29T18:26:31.691Z",
   "limits": [
-    "4 writes and 4 reads go to a path their caller passes, not to this repository.",
+    "4 writes and 3 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.",
     "1 read goes to the directory the command is run in (registry-sync.config.json) or a path its caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
