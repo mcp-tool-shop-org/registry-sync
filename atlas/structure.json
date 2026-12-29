@@ -48,16 +48,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "dd7942f5a015bc729d6d7561739065c762705eee6c299a18eec0f9fddcb11e6b",
+          "hash": "581d278b4449324b62a6c255c72e1fea88786cd260aa2aaa0282fa48eb8f1cff",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "4b9efe376e766ec56520fe85da80c16019032ad0c64c60da5cf0a2663e314b4b",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "93dc62c74dfddae3a1dc3291b236a3e266cc0f9963100f2967357b3f3833b310",
+          "hash": "3396a9aae0bec075f658d41e25a6719147e9bcf5b7f94b164234f9c169c0aea1",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "6cb364507e8f3fca508ea881287a4ea0f2dc76dcc9ed32c7d7e035c1bf70a5af",
+          "hash": "4fb819bdb06172a6e90be229b5ecbc57e4c8fe093f22a59b93132cdbf35e519e",
           "path": ".github/workflows/publish.yml"
+        },
+        {
+          "hash": "ce167b20ebd3e20f5661075e0dced9fc9eea663258b93138ee5d443f23a9024b",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -83,8 +91,12 @@
           "path": ".gitignore"
         },
         {
-          "hash": "5cdb0f44730ed998be6422509dcce4e6073346a63b33a1bed871a4c95dcd6afa",
+          "hash": "2f3f9ecc0cf598fe6e7ef9295a878abdfa650e94b902b304dee3a31b9cf97939",
           "path": "CHANGELOG.md"
+        },
+        {
+          "hash": "e48b5b4dde3420da1f9106a864816d7aa7c5e0f3853b77e03202454756724752",
+          "path": "CONTRIBUTING.md"
         },
         {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
@@ -111,7 +123,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "68f1849d755e77b69c4b7d67815b62a898cf4f235a0dc7985cd6453f928f713f",
+          "hash": "55a07c3cd33d96a5a2751527f50139737903d3f5e3d457a2a3a8cf11c7ccb781",
           "path": "README.md"
         },
         {
@@ -127,7 +139,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "cefe8733b2fd7de605753bb9d50efa13cf42e5fe1e17d5f575124de3df580f2c",
+          "hash": "cc635b91302f45c6c2138e01ae3e1e04aeeda91962447bdc5c4c056c61568af8",
           "path": "SECURITY.md"
         },
         {
@@ -143,11 +155,51 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "6627718c4c12c1d5be429efc6d8c1c7a2c4933f8d372595d00898e50957f1521",
+          "hash": "9f0448b09a2b370d137b2491ebcd5805610a8137e7ae7eb83a96bd07feff622b",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40eslint/js",
+              "specifier": "@eslint/js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/typescript-eslint",
+              "specifier": "typescript-eslint",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40eslint/js"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/typescript-eslint"
+            }
+          ],
+          "path": "eslint.config.mjs"
+        },
+        {
+          "hash": "afc411d81bfdc9173cfb78b4388a93a9a92b43cbfa74b909265e22e3118b10a8",
           "path": "package-lock.json"
         },
         {
-          "hash": "8757f8331e1f8dc1e854a8ff442793f9c4d284c9794bfe659f4be41ac4b88fa1",
+          "hash": "136b87d95a0c3d975896408c06aa367b53dd3e82a1696013be89042e59257cb4",
           "path": "package.json"
         },
         {
@@ -179,7 +231,7 @@
           "path": "tsup.config.ts"
         },
         {
-          "hash": "1b64bd971c70bae9521386aa6259e5118376c2a0ff1fac42ad09d579e98f6add",
+          "hash": "84457be90526dd6063e3030d9a0bbd9dabe7eff490c7d76da04ee8b8fcaa8aab",
           "importNames": [
             {
               "form": "import",
@@ -223,7 +275,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "1f0c56d3ca4748fb7229ac5a4d55120bd70c51bdc0eca9a26c15479d49de788c",
+          "hash": "7ef462e975840f4d0025d2ba26f6724a84406cbc6a12f604ea16641f912c99cd",
           "importNames": [
             {
               "form": "import",
@@ -279,12 +331,36 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "53de8078484161af88e46de211e3cfd2dec9f864f07945b2d0d16f6fc21747c3",
+          "hash": "bf8185f44e8e5ff54372dd492a18fa1bec369fe8a7b84a36aae699f530d7c9c1",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "fafbe45916666a8bef5b0287ba8e6f0301b133835764d432eee2cdf6efef3bc0",
+          "hash": "c83d738ac840b6b9e52db90db6f0aee385c4f6240986d88075d20a38a729de27",
           "path": "site/package.json"
+        },
+        {
+          "hash": "4a7b60c965c8e1a96f494751e78b4a08b77702dcd029e7c671730414cc371c71",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/Search.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -478,11 +554,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "hash": "d6f47eebcda61e36ec8c85712fd1bd52ae50a5e5dfe3f9e3dfaa4c1b6ec0d463",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "51d012e49bcba75b105bdc8aa7a6d1a6733a00ace857b24423c75215ebcff631",
+          "hash": "b29a02ed1ca4cfd2fbcd2cabc272b5513cf6154a6940c13af82a7214492f9bc7",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -526,40 +602,40 @@
             {
               "in": "createIssue",
               "kind": "throw",
-              "line": 132
+              "line": 133
             },
             {
               "in": "createIssue",
               "kind": "throw",
-              "line": 141
+              "line": 142
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 210
+              "line": 212
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 217
+              "line": 223
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 239
+              "line": 245
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 266
+              "line": 272
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 293
+              "line": 299
             }
           ],
-          "hash": "b1d591386e67033bfc059ce3a249e80bf5f396a0a54c3f89847228d24aa0ff14",
+          "hash": "a9f10ac1a6a6f8c688aaa626daed8484877c0f15eedddbd2d4475eb917b80c81",
           "importsFiles": [
             "src/auth.ts",
             "src/config.ts",
@@ -580,7 +656,7 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 96,
+                  "line": 93,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
@@ -588,10 +664,18 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 202,
+                  "line": 203,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
+                  },
+                  "via": "createWorkflowPR"
+                },
+                {
+                  "line": 204,
+                  "name": "validateRepoName",
+                  "target": {
+                    "file": "src/config.ts"
                   },
                   "via": "createWorkflowPR"
                 }
@@ -612,7 +696,7 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 96,
+                  "line": 93,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
@@ -620,10 +704,18 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 202,
+                  "line": 203,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
+                  },
+                  "via": "createWorkflowPR"
+                },
+                {
+                  "line": 204,
+                  "name": "validateRepoName",
+                  "target": {
+                    "file": "src/config.ts"
                   },
                   "via": "createWorkflowPR"
                 }
@@ -643,7 +735,7 @@
                   }
                 },
                 {
-                  "line": 96,
+                  "line": 93,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
@@ -658,10 +750,17 @@
             {
               "calls": [
                 {
-                  "line": 202,
+                  "line": 203,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
+                  }
+                },
+                {
+                  "line": 204,
+                  "name": "validateRepoName",
+                  "target": {
+                    "file": "src/config.ts"
                   }
                 }
               ],
@@ -782,40 +881,40 @@
             {
               "in": "loadAuditFromFile",
               "kind": "throw",
-              "line": 126
+              "line": 146
             },
             {
               "in": "loadAuditFromFile",
               "kind": "catch",
-              "line": 133
+              "line": 156
             },
             {
               "in": "loadAuditFromFile",
               "kind": "throw",
-              "line": 134
+              "line": 157
             },
             {
               "in": "loadAuditFromFile",
               "kind": "throw",
-              "line": 135
+              "line": 158
             },
             {
               "in": "runApply",
               "kind": "throw",
-              "line": 280
+              "line": 303
             },
             {
               "in": "printVersion",
               "kind": "catch",
-              "line": 395
+              "line": 418
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 439
+              "line": 462
             }
           ],
-          "hash": "a2eb9ed8c053419b36f87fccf2de0aefdc8d61e231b292fa74a90bcabd422cb1",
+          "hash": "1288184c48279bdfe1a5f211a8eef2cf9cc01b1ff6d740eedf180763c0780c47",
           "importsFiles": [
             "src/apply.ts",
             "src/audit.ts",
@@ -834,35 +933,35 @@
             {
               "calls": [
                 {
-                  "line": 146,
+                  "line": 169,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
                   }
                 },
                 {
-                  "line": 149,
+                  "line": 172,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
                   }
                 },
                 {
-                  "line": 158,
+                  "line": 181,
                   "name": "formatAuditJson",
                   "target": {
                     "file": "src/format/json.ts"
                   }
                 },
                 {
-                  "line": 161,
+                  "line": 184,
                   "name": "formatAuditMarkdown",
                   "target": {
                     "file": "src/format/markdown.ts"
                   }
                 },
                 {
-                  "line": 165,
+                  "line": 188,
                   "name": "formatAuditTable",
                   "target": {
                     "file": "src/format/table.ts"
@@ -877,42 +976,42 @@
             {
               "calls": [
                 {
-                  "line": 178,
+                  "line": 201,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
                   }
                 },
                 {
-                  "line": 189,
+                  "line": 212,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
                   }
                 },
                 {
-                  "line": 195,
+                  "line": 218,
                   "name": "plan",
                   "target": {
                     "file": "src/plan.ts"
                   }
                 },
                 {
-                  "line": 201,
+                  "line": 224,
                   "name": "formatPlanJson",
                   "target": {
                     "file": "src/format/json.ts"
                   }
                 },
                 {
-                  "line": 204,
+                  "line": 227,
                   "name": "formatPlanMarkdown",
                   "target": {
                     "file": "src/format/markdown.ts"
                   }
                 },
                 {
-                  "line": 208,
+                  "line": 231,
                   "name": "formatPlanTable",
                   "target": {
                     "file": "src/format/table.ts"
@@ -928,7 +1027,7 @@
               "calls": [
                 {
                   "branch": "!args.confirm",
-                  "line": 178,
+                  "line": 201,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -937,7 +1036,7 @@
                 },
                 {
                   "branch": "!args.confirm",
-                  "line": 189,
+                  "line": 212,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
@@ -946,7 +1045,7 @@
                 },
                 {
                   "branch": "!args.confirm",
-                  "line": 195,
+                  "line": 218,
                   "name": "plan",
                   "target": {
                     "file": "src/plan.ts"
@@ -955,7 +1054,7 @@
                 },
                 {
                   "branch": "!args.confirm",
-                  "line": 201,
+                  "line": 224,
                   "name": "formatPlanJson",
                   "target": {
                     "file": "src/format/json.ts"
@@ -964,7 +1063,7 @@
                 },
                 {
                   "branch": "!args.confirm",
-                  "line": 204,
+                  "line": 227,
                   "name": "formatPlanMarkdown",
                   "target": {
                     "file": "src/format/markdown.ts"
@@ -973,7 +1072,7 @@
                 },
                 {
                   "branch": "!args.confirm",
-                  "line": 208,
+                  "line": 231,
                   "name": "formatPlanTable",
                   "target": {
                     "file": "src/format/table.ts"
@@ -981,35 +1080,35 @@
                   "via": "runPlan"
                 },
                 {
-                  "line": 231,
+                  "line": 254,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
                   }
                 },
                 {
-                  "line": 242,
+                  "line": 265,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
                   }
                 },
                 {
-                  "line": 248,
+                  "line": 271,
                   "name": "plan",
                   "target": {
                     "file": "src/plan.ts"
                   }
                 },
                 {
-                  "line": 259,
+                  "line": 282,
                   "name": "apply",
                   "target": {
                     "file": "src/apply.ts"
                   }
                 },
                 {
-                  "line": 264,
+                  "line": 287,
                   "name": "formatApplyJson",
                   "target": {
                     "file": "src/format/json.ts"
@@ -1024,28 +1123,28 @@
             {
               "calls": [
                 {
-                  "line": 306,
+                  "line": 329,
                   "name": "diff",
                   "target": {
                     "file": "src/diff.ts"
                   }
                 },
                 {
-                  "line": 312,
+                  "line": 335,
                   "name": "formatDiffJson",
                   "target": {
                     "file": "src/format/diff.ts"
                   }
                 },
                 {
-                  "line": 315,
+                  "line": 338,
                   "name": "formatDiffMarkdown",
                   "target": {
                     "file": "src/format/diff.ts"
                   }
                 },
                 {
-                  "line": 319,
+                  "line": 342,
                   "name": "formatDiffTable",
                   "target": {
                     "file": "src/format/diff.ts"
@@ -1060,7 +1159,7 @@
             {
               "calls": [
                 {
-                  "line": 146,
+                  "line": 169,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -1119,7 +1218,7 @@
                       }
                     }
                   ],
-                  "line": 149,
+                  "line": 172,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
@@ -1127,7 +1226,7 @@
                   "via": "runAudit"
                 },
                 {
-                  "line": 158,
+                  "line": 181,
                   "name": "formatAuditJson",
                   "target": {
                     "file": "src/format/json.ts"
@@ -1135,7 +1234,7 @@
                   "via": "runAudit"
                 },
                 {
-                  "line": 161,
+                  "line": 184,
                   "name": "formatAuditMarkdown",
                   "target": {
                     "file": "src/format/markdown.ts"
@@ -1143,7 +1242,7 @@
                   "via": "runAudit"
                 },
                 {
-                  "line": 165,
+                  "line": 188,
                   "name": "formatAuditTable",
                   "target": {
                     "file": "src/format/table.ts"
@@ -1151,7 +1250,7 @@
                   "via": "runAudit"
                 },
                 {
-                  "line": 178,
+                  "line": 201,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -1210,7 +1309,7 @@
                       }
                     }
                   ],
-                  "line": 189,
+                  "line": 212,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
@@ -1227,7 +1326,7 @@
                       }
                     }
                   ],
-                  "line": 195,
+                  "line": 218,
                   "name": "plan",
                   "target": {
                     "file": "src/plan.ts"
@@ -1235,7 +1334,7 @@
                   "via": "runPlan"
                 },
                 {
-                  "line": 201,
+                  "line": 224,
                   "name": "formatPlanJson",
                   "target": {
                     "file": "src/format/json.ts"
@@ -1243,7 +1342,7 @@
                   "via": "runPlan"
                 },
                 {
-                  "line": 204,
+                  "line": 227,
                   "name": "formatPlanMarkdown",
                   "target": {
                     "file": "src/format/markdown.ts"
@@ -1251,7 +1350,7 @@
                   "via": "runPlan"
                 },
                 {
-                  "line": 208,
+                  "line": 231,
                   "name": "formatPlanTable",
                   "target": {
                     "file": "src/format/table.ts"
@@ -1259,7 +1358,7 @@
                   "via": "runPlan"
                 },
                 {
-                  "line": 231,
+                  "line": 254,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -1318,7 +1417,7 @@
                       }
                     }
                   ],
-                  "line": 242,
+                  "line": 265,
                   "name": "audit",
                   "target": {
                     "file": "src/audit.ts"
@@ -1335,7 +1434,7 @@
                       }
                     }
                   ],
-                  "line": 248,
+                  "line": 271,
                   "name": "plan",
                   "target": {
                     "file": "src/plan.ts"
@@ -1353,7 +1452,7 @@
                       "via": "createIssue"
                     },
                     {
-                      "line": 96,
+                      "line": 93,
                       "name": "validateRepoName",
                       "target": {
                         "file": "src/config.ts"
@@ -1361,15 +1460,23 @@
                       "via": "createIssue"
                     },
                     {
-                      "line": 202,
+                      "line": 203,
                       "name": "getGitHubToken",
                       "target": {
                         "file": "src/auth.ts"
                       },
                       "via": "createWorkflowPR"
+                    },
+                    {
+                      "line": 204,
+                      "name": "validateRepoName",
+                      "target": {
+                        "file": "src/config.ts"
+                      },
+                      "via": "createWorkflowPR"
                     }
                   ],
-                  "line": 259,
+                  "line": 282,
                   "name": "apply",
                   "target": {
                     "file": "src/apply.ts"
@@ -1377,7 +1484,7 @@
                   "via": "runApply"
                 },
                 {
-                  "line": 264,
+                  "line": 287,
                   "name": "formatApplyJson",
                   "target": {
                     "file": "src/format/json.ts"
@@ -1385,7 +1492,7 @@
                   "via": "runApply"
                 },
                 {
-                  "line": 306,
+                  "line": 329,
                   "name": "diff",
                   "target": {
                     "file": "src/diff.ts"
@@ -1393,7 +1500,7 @@
                   "via": "runDiff"
                 },
                 {
-                  "line": 312,
+                  "line": 335,
                   "name": "formatDiffJson",
                   "target": {
                     "file": "src/format/diff.ts"
@@ -1401,7 +1508,7 @@
                   "via": "runDiff"
                 },
                 {
-                  "line": 315,
+                  "line": 338,
                   "name": "formatDiffMarkdown",
                   "target": {
                     "file": "src/format/diff.ts"
@@ -1409,7 +1516,7 @@
                   "via": "runDiff"
                 },
                 {
-                  "line": 319,
+                  "line": 342,
                   "name": "formatDiffTable",
                   "target": {
                     "file": "src/format/diff.ts"
@@ -1439,22 +1546,47 @@
               "line": 27
             },
             {
-              "in": "loadConfig",
-              "kind": "catch",
-              "line": 81
+              "in": "validateExcludeList",
+              "kind": "throw",
+              "line": 57
             },
             {
-              "in": "loadConfig",
+              "in": "validateTargetEnabled",
+              "kind": "throw",
+              "line": 73
+            },
+            {
+              "in": "validateTargetEnabled",
               "kind": "throw",
               "line": 82
             },
             {
+              "in": "validateTargetEnabled",
+              "kind": "throw",
+              "line": 90
+            },
+            {
               "in": "loadConfig",
               "kind": "throw",
-              "line": 83
+              "line": 120
+            },
+            {
+              "in": "loadConfig",
+              "kind": "catch",
+              "line": 141
+            },
+            {
+              "in": "loadConfig",
+              "kind": "throw",
+              "line": 142
+            },
+            {
+              "in": "loadConfig",
+              "kind": "throw",
+              "line": 143
             }
           ],
-          "hash": "a6db9452ef94f3f167be1e801ea53f3b47b7b8446f56e04be3a4bc644ac57de6",
+          "hash": "135823d6f1758d5e412b34b6827f2d06aa5180f3cd6810d09e25c5d82c35199e",
           "importOrder": [
             "src/types.ts",
             "src/errors.ts"
@@ -1471,7 +1603,7 @@
           "exports": [
             "diff"
           ],
-          "hash": "27d9b66c05d687270b0b9fd329b19befa2d151841a1b84b72f417fba760ba6f0",
+          "hash": "14d0c271a0c1201d43f7bee7b31a0486d49faffae59f59e312cc96d25f95edd7",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -1514,17 +1646,22 @@
               "line": 128
             },
             {
+              "in": "fetchGitHubPaginated",
+              "kind": "catch",
+              "line": 149
+            },
+            {
               "in": "fetchNpm",
               "kind": "catch",
-              "line": 163
+              "line": 172
             },
             {
               "in": "fetchNpm",
               "kind": "throw",
-              "line": 184
+              "line": 193
             }
           ],
-          "hash": "4963db76a1004e0279380d0d3c23c47f10651f537cbf79af97306e2517f59a28",
+          "hash": "4fae948a168bff1aa13fda0e7eda960d7e0e6a45e817f26d7f162bc1a14185bb",
           "importOrder": [
             "src/errors.ts",
             "src/auth.ts"
@@ -1541,7 +1678,7 @@
             "formatDiffMarkdown",
             "formatDiffTable"
           ],
-          "hash": "7ddb977e063fba9ce21c6c14296b48bb88d5b6446583963a621208a133fbe2c3",
+          "hash": "fbb8713c0e54ab1389f49e5c42c9ff52cd0bb624e52fd85052186a758cb6d15e",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -1575,7 +1712,7 @@
             "formatAuditTable",
             "formatPlanTable"
           ],
-          "hash": "5139f04a309293710bc74b8b4463a5e5bc8a3af46b6942dc3cb197450d2ed310",
+          "hash": "43d25f8f6cbf8780383613791c7e97a1ae18801320de05e5d5f1a6bc270cb5be",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -1647,11 +1784,17 @@
             {
               "in": "listGhcrPackages",
               "kind": "catch",
-              "line": 34
+              "line": 36
             }
           ],
-          "hash": "21d7725d85fd723934abecb4718ca6302a0e94d595eb7e57596954d847dc4619",
+          "hash": "6395087804eca1c22a5fd4736c6ad132965ab95756471513f037dcb136515c04",
+          "importOrder": [
+            "src/fetch.ts",
+            "src/config.ts",
+            "src/types.ts"
+          ],
           "importsFiles": [
+            "src/config.ts",
             "src/fetch.ts",
             "src/types.ts"
           ],
@@ -1668,11 +1811,17 @@
             {
               "in": "readPackageJson",
               "kind": "catch",
-              "line": 76
+              "line": 89
             }
           ],
-          "hash": "20dfcac01bf3f057fc60972663a7d7a9f50ec867dab24649a57cc00601b38264",
+          "hash": "f308d7133742ad46a41c443d854405b2726ce48dec53e387b6b3cf884f145603",
+          "importOrder": [
+            "src/fetch.ts",
+            "src/config.ts",
+            "src/types.ts"
+          ],
           "importsFiles": [
+            "src/config.ts",
             "src/fetch.ts",
             "src/types.ts"
           ],
@@ -1694,7 +1843,7 @@
             "compareSemver",
             "isDrift"
           ],
-          "hash": "e65b9559274a28ada8ff89b92f2de91027093b52d0513aa3dfe851c252322e49",
+          "hash": "06c4d93feb750a28bda4a32491a1782b6230fdf47ba0b75173a1ad038dc358aa",
           "path": "src/semver.ts"
         },
         {
@@ -1745,7 +1894,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 16,
+      "testedBy": 17,
       "unresolvedSites": 0
     },
     {
@@ -2255,6 +2404,96 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "f23b9b628dd07a83fa212ee3846cb18705d20078dbef464b4a7fdd81362bdf78",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "vi"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterEach"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/semver.ts",
+            "src/config.ts",
+            "src/plan.ts",
+            "src/diff.ts",
+            "src/apply.ts",
+            "src/cli.ts",
+            "src/errors.ts",
+            "src/format/table.ts",
+            "src/format/markdown.ts",
+            "src/format/json.ts",
+            "src/format/diff.ts",
+            "src/providers/github.ts",
+            "src/providers/ghcr.ts",
+            "src/fetch.ts",
+            "src/types.ts"
+          ],
+          "importsFiles": [
+            "src/apply.ts",
+            "src/cli.ts",
+            "src/config.ts",
+            "src/diff.ts",
+            "src/errors.ts",
+            "src/fetch.ts",
+            "src/format/diff.ts",
+            "src/format/json.ts",
+            "src/format/markdown.ts",
+            "src/format/table.ts",
+            "src/plan.ts",
+            "src/providers/ghcr.ts",
+            "src/providers/github.ts",
+            "src/semver.ts",
+            "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/fuzz.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "be78943374cfd32ce216d594d918b4d17dfd50c5c7410d183a93cb66c42a7962",
           "importNames": [
             {
@@ -2457,6 +2696,40 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "907b1d7a751435d77a5a8d63e697b431c755de840f368fffb2a01be6ab0e2b36",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "names": [
+            "site/astro.config.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/site-a11y.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "0de2fd987f594b99aa3c6574f0278cc4183d63f0af7626fbe22e60d84fafaf83",
           "importNames": [
             {
@@ -2504,7 +2777,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "",
@@ -2542,25 +2815,41 @@
           "dir": "",
           "job": "test",
           "programs": [
+            "npm"
+          ],
+          "step": "6"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "7"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
             "node"
           ],
-          "step": "8"
-        },
-        {
-          "dir": "",
-          "job": "test",
-          "programs": [
-            "npm"
-          ],
-          "step": "9"
-        },
-        {
-          "dir": "",
-          "job": "test",
-          "programs": [
-            "npm"
-          ],
           "step": "10"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "11"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "12"
         }
       ],
       "elsewhere": [],
@@ -2632,11 +2921,19 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "test",
+          "matched": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
         {
           "job": "test",
           "path": "src/cli.ts",
@@ -2657,7 +2954,7 @@
           "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 4,
       "secrets": [],
       "sends": {
         "changesRepositories": true,
@@ -2675,11 +2972,11 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 17,
+          "files": 19,
           "job": "test",
           "junit": true,
           "runner": "vitest",
-          "step": "5",
+          "step": "7",
           "through": [
             "npm test"
           ]
@@ -2701,10 +2998,12 @@
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
+            "eslint.config.mjs",
             "package-lock.json",
             "package.json",
             "src/**",
             "test/**",
+            "tsconfig.json",
             "vitest.config.ts"
           ]
         },
@@ -2806,7 +3105,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
         }
       ],
       "readers": [],
@@ -2864,15 +3163,17 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "",
           "job": "publish",
           "programs": [
+            "echo",
+            "node",
             "npm"
           ],
-          "step": "2"
+          "step": "Verify bundled npm supports OIDC trusted publishing (>= 11.5.1)"
         },
         {
           "dir": "",
@@ -2896,7 +3197,31 @@
           "programs": [
             "npm"
           ],
-          "step": "Upgrade npm for OIDC trusted publishing (>= 11.5.1)"
+          "step": "5"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "6"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "7"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "npm"
+          ],
+          "step": "8"
         },
         {
           "dir": "",
@@ -2929,13 +3254,13 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "24"
             }
           ]
         }
@@ -2957,11 +3282,19 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "publish",
+          "matched": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
         {
           "built": true,
           "job": "publish",
@@ -2977,7 +3310,7 @@
           "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 2,
+      "runsCount": 3,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -3003,10 +3336,10 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 17,
+          "files": 19,
           "job": "publish",
           "runner": "vitest",
-          "step": "4",
+          "step": "7",
           "through": [
             "npm test"
           ]
@@ -3026,6 +3359,75 @@
       "uses": [
         "actions/checkout",
         "actions/setup-node"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "41 18 * * 5",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
       "usesWorkflowToken": false
     },
@@ -3129,8 +3531,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8a1f5eef1a6c126deedcf421c285412fa218fb24",
-    "tracked": 83
+    "commit": "342007cbb0cf0383f6c2b347a0b563aacbbf7194",
+    "tracked": 90
   },
   "landings": [
     {
@@ -3147,6 +3549,12 @@
     },
     {
       "readers": [
+        {
+          "by": "test/fuzz.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "test/providers/github.test.ts",
           "call": "literal",
@@ -3193,6 +3601,12 @@
         {
           "by": "test/cli-commands.test.ts",
           "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "test/site-a11y.test.ts",
+          "call": "literal",
           "confidence": "ast",
           "fromTests": true
         },
@@ -3273,7 +3687,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "name": "site",
@@ -3286,6 +3700,16 @@
   ],
   "overlaps": [],
   "packageDependencies": [
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@eslint/js",
+      "purl": "pkg:npm/%40eslint/js",
+      "range": "^10.0.1",
+      "version": "10.0.1",
+      "versionFrom": "package-lock.json"
+    },
     {
       "field": "devDependencies",
       "kind": "registry",
@@ -3310,6 +3734,26 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "package.json",
+      "name": "eslint",
+      "purl": "pkg:npm/eslint",
+      "range": "^10.16.0",
+      "version": "10.16.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
       "name": "tsup",
       "purl": "pkg:npm/tsup",
       "range": "^9.0.0",
@@ -3324,6 +3768,16 @@
       "purl": "pkg:npm/typescript",
       "range": "^5.4.0",
       "version": "5.9.3",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "typescript-eslint",
+      "purl": "pkg:npm/typescript-eslint",
+      "range": "^8.75.0",
+      "version": "8.75.0",
       "versionFrom": "package-lock.json"
     },
     {
@@ -3352,8 +3806,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^0.2.4",
-      "version": "0.2.6",
+      "range": "^2.4.1",
+      "version": "2.4.1",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -3398,11 +3852,11 @@
       "name": "@mcptoolshop/registry-sync",
       "purl": "pkg:npm/%40mcptoolshop/registry-sync",
       "repository": "https://github.com/mcp-tool-shop-org/registry-sync",
-      "version": "1.2.1"
+      "version": "1.2.2"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 17,
+  "testFiles": 19,
   "unassigned": []
 }

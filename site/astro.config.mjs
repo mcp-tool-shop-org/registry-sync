@@ -13,6 +13,9 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mcp-tool-shop-org/registry-sync' },
       ],
+      components: {
+        Search: './src/components/Search.astro',
+      },
       sidebar: [
         { label: 'Handbook', items: [{ autogenerate: { directory: 'handbook' } }] },
       ],

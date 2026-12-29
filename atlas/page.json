@@ -28,42 +28,95 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 7,
       "assigned": 0,
-      "changed": 2,
+      "changed": 24,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `eslint.config.mjs` and `tsconfig.json`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks src/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Publish now also checks src/.",
+        "subjects": [
+          ".github/workflows/publish.yml",
+          "src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 1 more change to a door.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "README.md is now also read by test/fuzz.test.ts.",
+        "subjects": [
+          "README.md",
+          "test/fuzz.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "package.json is now also read by test/site-a11y.test.ts.",
+        "subjects": [
+          "package.json",
+          "test/site-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/apply.ts, `apply` gained a step, `validateRepoName`, after `getGitHubToken`.",
+        "subjects": [
+          "src/apply.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-05; 2 files changed content.",
+        "sentence": "7 files added and 24 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "f6bb35c80b6b4caffd491cafe47c962c84e9584a",
-      "generatedAt": "2026-12-05T18:30:42.488Z"
+      "commit": "8a1f5eef1a6c126deedcf421c285412fa218fb24",
+      "generatedAt": "2026-12-05T20:44:02.420Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "8a1f5eef1a6c126deedcf421c285412fa218fb24",
+  "commit": "342007cbb0cf0383f6c2b347a0b563aacbbf7194",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly TypeScript (40 files), CSS (2), Astro (1) and JavaScript (1). Work enters through 5 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.",
+  "derived": "7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.",
   "doors": [
     {
       "builds": [
         "src/index.ts"
       ],
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "src/"
+      ],
+      "checksCount": 1,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -82,7 +135,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "runs": [
@@ -98,7 +151,7 @@
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main touching 8 paths",
+        "on a push to main touching 10 paths",
         "or by hand"
       ]
     },
@@ -106,8 +159,10 @@
       "builds": [
         "src/index.ts"
       ],
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "src/"
+      ],
+      "checksCount": 1,
       "checksMore": 0,
       "file": ".github/workflows/publish.yml",
       "id": ".github/workflows/publish.yml",
@@ -123,7 +178,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "runs": [
@@ -153,7 +208,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
         }
       ],
       "runs": [
@@ -168,6 +223,29 @@
       "stages": [],
       "triggers": [
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`41 18 * * 5`), Friday at 18:41 UTC",
         "or by hand"
       ]
     },
@@ -241,7 +319,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T20:44:02.420Z",
+  "generatedAt": "2026-12-29T18:15:43.700Z",
   "limits": [
     "4 writes and 4 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.",
@@ -443,6 +521,12 @@
               "part": "src",
               "partLabel": "src",
               "phrase": "`getGitHubToken`"
+            },
+            {
+              "name": "validateRepoName",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`validateRepoName`"
             }
           ]
         }
@@ -587,9 +671,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 17,
+  "testFiles": 19,
   "testedBy": {
-    "src": 16
+    "src": 17
   },
   "testedCodeParts": 1,
   "unnamedWrites": 0,
