@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { listOrgRepos, readFileContent, readPackageJson, hasDockerfile } from '../../src/providers/github.js';
-import { fetchGitHub, fetchGitHubPaginated } from '../../src/fetch.js';
+import { fetchGitHub, fetchGitHubPaginated, headGitHub } from '../../src/fetch.js';
 
 vi.mock('../../src/fetch.js');
 
@@ -105,13 +105,17 @@ describe('readPackageJson', () => {
 });
 
 describe('hasDockerfile', () => {
-  it('returns true when Dockerfile exists', async () => {
-    vi.mocked(fetchGitHub).mockResolvedValue({ type: 'file', content: '' });
+  it('returns true when Dockerfile exists via headGitHub', async () => {
+    vi.mocked(headGitHub).mockResolvedValue(true);
     expect(await hasDockerfile('org', 'repo')).toBe(true);
+    expect(headGitHub).toHaveBeenCalledWith('/repos/org/repo/contents/Dockerfile');
+    expect(fetchGitHub).not.toHaveBeenCalled();
   });
 
-  it('returns false when Dockerfile does not exist', async () => {
-    vi.mocked(fetchGitHub).mockResolvedValue(null);
+  it('returns false when Dockerfile does not exist via headGitHub', async () => {
+    vi.mocked(headGitHub).mockResolvedValue(false);
     expect(await hasDockerfile('org', 'repo')).toBe(false);
+    expect(headGitHub).toHaveBeenCalledWith('/repos/org/repo/contents/Dockerfile');
+    expect(fetchGitHub).not.toHaveBeenCalled();
   });
 });

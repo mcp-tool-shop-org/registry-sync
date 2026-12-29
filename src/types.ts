@@ -86,6 +86,8 @@ export interface PlannedAction {
   repo: string;
   /** Repo apply files the issue in, when it is not `repo` itself (prune: the tracking repo). */
   issueRepo?: string;
+  /** Default branch captured during audit so apply can skip GET /repos/{org}/{repo}. */
+  defaultBranch?: string;
   fromVersion?: string;
   toVersion?: string;
   details: string;

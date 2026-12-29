@@ -49,32 +49,32 @@ export async function audit(
     (r) => (options?.includeArchived || !r.archived) && !config.exclude.includes(r.name),
   );
 
-  // 3. Enrich each repo with package.json + Dockerfile info
+  // 3. Enrich each repo with package.json + Dockerfile info concurrently per repo
   const limit = pLimit(concurrency);
   const enriched: RepoInfo[] = [];
   let done = 0;
 
   await Promise.all(
-    repos.map((repo) =>
-      limit(async () => {
-        const [owner] = repo.fullName.split('/');
-        const pkg = await readPackageJson(owner, repo.name);
-        const dockerfile = await checkDockerfile(owner, repo.name);
+    repos.map(async (repo) => {
+      const [owner] = repo.fullName.split('/');
+      const [pkg, dockerfile] = await Promise.all([
+        limit(() => readPackageJson(owner, repo.name)),
+        limit(() => checkDockerfile(owner, repo.name)),
+      ]);
 
-        const enrichedRepo: RepoInfo = {
-          ...repo,
-          hasPackageJson: pkg !== null,
-          hasDockerfile: dockerfile,
-          packageJsonName: pkg?.name,
-          packageJsonVersion: pkg?.version,
-          packageJsonPrivate: pkg?.private,
-        };
+      const enrichedRepo: RepoInfo = {
+        ...repo,
+        hasPackageJson: pkg !== null,
+        hasDockerfile: dockerfile,
+        packageJsonName: pkg?.name,
+        packageJsonVersion: pkg?.version,
+        packageJsonPrivate: pkg?.private,
+      };
 
-        enriched.push(enrichedRepo);
-        done++;
-        progress('Scanning repos', done, repos.length);
-      }),
-    ),
+      enriched.push(enrichedRepo);
+      done++;
+      progress('Scanning repos', done, repos.length);
+    }),
   );
 
   // 4. Check npm presence for repos with package.json

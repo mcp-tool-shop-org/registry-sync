@@ -12,10 +12,10 @@ describe('getNpmPackageInfo', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('returns package info for published package', async () => {
+  it('requests /latest and maps package info for published package', async () => {
     const mockResponse = {
       name: '@mcptoolshop/registry-stats',
-      'dist-tags': { latest: '1.2.4' },
+      version: '1.2.4',
       modified: '2026-01-15T00:00:00Z',
     };
 
@@ -24,23 +24,31 @@ describe('getNpmPackageInfo', () => {
     );
 
     const result = await getNpmPackageInfo('@mcptoolshop/registry-stats');
-    expect(result).not.toBeNull();
-    expect(result!.latestVersion).toBe('1.2.4');
-    expect(result!.lastPublished).toBe('2026-01-15T00:00:00Z');
+    expect(result).toEqual({
+      name: '@mcptoolshop/registry-stats',
+      latestVersion: '1.2.4',
+      lastPublished: '2026-01-15T00:00:00Z',
+    });
+    expect(vi.mocked(globalThis.fetch).mock.calls[0][0]).toBe(
+      'https://registry.npmjs.org/%40mcptoolshop%2Fregistry-stats/latest',
+    );
   });
 
-  it('returns null for unpublished package (404)', async () => {
+  it('returns null for unpublished scoped package (404)', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
       new Response('Not Found', { status: 404 }),
     );
 
     const result = await getNpmPackageInfo('@mcptoolshop/nonexistent');
     expect(result).toBeNull();
+    expect(vi.mocked(globalThis.fetch).mock.calls[0][0]).toBe(
+      'https://registry.npmjs.org/%40mcptoolshop%2Fnonexistent/latest',
+    );
   });
 
-  it('returns null if no dist-tags.latest', async () => {
+  it('returns null if version field is missing', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
-      new Response(JSON.stringify({ name: 'test', 'dist-tags': {} }), {
+      new Response(JSON.stringify({ name: 'test' }), {
         status: 200,
       }),
     );
@@ -51,7 +59,7 @@ describe('getNpmPackageInfo', () => {
 
   it('returns empty string for lastPublished when modified field is absent', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
-      new Response(JSON.stringify({ name: 'test', 'dist-tags': { latest: '1.0.0' } }), {
+      new Response(JSON.stringify({ name: 'test', version: '1.0.0' }), {
         status: 200,
       }),
     );
@@ -60,27 +68,27 @@ describe('getNpmPackageInfo', () => {
     expect(result!.lastPublished).toBe('');
   });
 
-  it('encodes scoped package names correctly', async () => {
+  it('encodes scoped package names correctly on /latest endpoint', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
       new Response(JSON.stringify({
         name: '@scope/pkg',
-        'dist-tags': { latest: '1.0.0' },
+        version: '1.0.0',
         modified: '2026-01-01',
       }), { status: 200 }),
     );
 
     await getNpmPackageInfo('@scope/pkg');
     const calledUrl = vi.mocked(globalThis.fetch).mock.calls[0][0] as string;
-    expect(calledUrl).toContain('%40scope%2Fpkg');
+    expect(calledUrl).toBe('https://registry.npmjs.org/%40scope%2Fpkg/latest');
   });
 
-  it('encodes package names with special characters', async () => {
+  it('encodes package names with special characters on /latest endpoint', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
       new Response('Not Found', { status: 404 }),
     );
 
     await getNpmPackageInfo('@my-scope/my.pkg');
     const calledUrl = vi.mocked(globalThis.fetch).mock.calls[0][0] as string;
-    expect(calledUrl).toContain('%40my-scope%2Fmy.pkg');
+    expect(calledUrl).toBe('https://registry.npmjs.org/%40my-scope%2Fmy.pkg/latest');
   });
 });
