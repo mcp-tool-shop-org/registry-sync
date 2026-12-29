@@ -75,6 +75,17 @@ export function pLimit(concurrency: number) {
 
 // --- GitHub API fetch ---
 
+// Share the read cooldown without replaying non-idempotent writes.
+export async function githubWrite(url: string, init: RequestInit): Promise<Response> {
+  await waitForCooldown('github');
+  const response = await fetch(url, init);
+  if (response.status === 429 || response.status === 403 || response.status === 503) {
+    const wait = parseRetryAfterMs(response.headers.get('retry-after'));
+    if (wait || response.status === 429) triggerCooldown('github', wait || BASE_DELAY);
+  }
+  return response;
+}
+
 function resolveGitHubUrl(path: string): string {
   return path.startsWith('https://') ? path : `https://api.github.com${path}`;
 }

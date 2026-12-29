@@ -1,14 +1,18 @@
 # registry-sync: how it works
 
-Mapped at 2026-12-29 from commit 33cd1d7 by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 6df5193 by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.
 
-## What changed since 2026-12-29 (342007c)
+## What changed since 2026-12-29 (33cd1d7)
 
-Nothing structural changed since 2026-12-29; 17 files changed content.
+- In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.
+- In src/audit.ts, `audit` lost a step, `listGhcrPackages`.
+- In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.
+- And 7 more changes to the order of work.
+- 8 files changed content, across 2 parts.
 
 ## What comes in
 
@@ -35,13 +39,12 @@ Nothing structural changed since 2026-12-29; 17 files changed content.
       10. `formatPlanMarkdown`
       11. `formatPlanTable`
       12. `loadConfig`, and 6 more
-   2. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo`, `compareSemver` and `listGhcrPackages`.
-   3. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo`, `compareSemver` and `listGhcrPackages`.
-   4. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo`, `compareSemver` and `listGhcrPackages`.
-   5. **`apply`** runs, in order: `getGitHubToken`, `validateRepoName`, `getGitHubToken` and `validateRepoName`.
+   2. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo` and `compareSemver`.
+   3. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo` and `compareSemver`.
+   4. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo` and `compareSemver`.
+   5. **`apply`** runs, in order: `pLimit`, `getGitHubToken`, `validateRepoName`, `githubWrite`, `getGitHubToken`, `validateRepoName` and `githubWrite`.
 2. It runs gh.
 3. It uploads coverage to Codecov.
-4. It changes other repositories through the GitHub API.
 
 ## Who reads the results
 
@@ -57,7 +60,7 @@ CI writes nothing this map can see.
 
 **@mcptoolshop/registry-sync** (the package people import) loads src/index.ts.
 
-**registry-sync** (a command people run) runs src/cli.ts, runs gh, and changes other repositories through the GitHub API.
+**registry-sync** (a command people run) runs src/cli.ts and runs gh.
 
 ## What breaks what
 

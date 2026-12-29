@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from 'vitest';
 import {
   pLimit,
+  githubWrite,
   fetchGitHub,
   headGitHub,
   fetchGitHubPaginated,
@@ -16,6 +17,28 @@ beforeAll(() => { vi.useFakeTimers(); });
 afterAll(() => { vi.useRealTimers(); });
 
 let mockFetch: ReturnType<typeof vi.fn>;
+
+it.each([[429, 1000], [403, 0], [503, 0]])('handles %i without retry-after', async (status, delay) => {
+  mockFetch.mockResolvedValueOnce(new Response(null, { status }))
+    .mockResolvedValueOnce(new Response(null, { status: 201 }));
+  const start = Date.now();
+  await githubWrite('https://example.org', { method: 'POST' });
+  await flush(githubWrite('https://example.org', { method: 'POST' }));
+  expect(Date.now() - start).toBe(delay);
+});
+
+it('defers writes after a throttle and never replays the original POST', async () => {
+  mockFetch.mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'retry-after': '2' } }))
+    .mockResolvedValueOnce(new Response(null, { status: 201 }));
+  const write = () => githubWrite('https://example.org/issues', { method: 'POST' });
+  expect((await write()).status).toBe(429);
+  const next = write();
+  await vi.advanceTimersByTimeAsync(1999);
+  expect(mockFetch).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect((await next).status).toBe(201);
+  expect(mockFetch).toHaveBeenCalledTimes(2);
+});
 
 beforeEach(async () => {
   mockFetch = vi.fn();

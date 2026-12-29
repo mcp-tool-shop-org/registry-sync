@@ -21,7 +21,10 @@ vi.mock('../src/config.js', async (importOriginal) => ({
   }),
 }));
 // apply() runs for real against a stubbed fetch; these are its other ways out.
-vi.mock('../src/fetch.js');
+vi.mock('../src/fetch.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/fetch.js')>(),
+  fetchGitHub: vi.fn(),
+}));
 vi.mock('../src/auth.js', () => ({ getGitHubToken: () => 'test-token' }));
 
 // ---------------------------------------------------------------------------
