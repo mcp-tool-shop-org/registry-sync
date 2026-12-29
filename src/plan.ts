@@ -95,6 +95,7 @@ export function plan(
               type: 'scaffold-workflow',
               target: presence.registry,
               repo: row.repo.name,
+              defaultBranch: row.repo.defaultBranch,
               details: 'Dockerfile exists but no GHCR image published',
               risk: 'medium',
             });

@@ -141,7 +141,36 @@ describe('plan', () => {
     expect(result.actions).toHaveLength(1);
     expect(result.actions[0].type).toBe('scaffold-workflow');
     expect(result.actions[0].target).toBe('ghcr');
+    expect(result.actions[0].defaultBranch).toBe('main');
     expect(result.summary.scaffold).toBe(1);
+  });
+
+  it('propagates non-main defaultBranch onto scaffold-workflow actions', () => {
+    const audit = makeAudit({
+      repoCount: 1,
+      rows: [
+        {
+          repo: {
+            name: 'my-tool',
+            fullName: 'test-org/my-tool',
+            language: 'Python',
+            archived: false,
+            isPrivate: false,
+            pushedAt: '2026-01-01',
+            topics: [],
+            defaultBranch: 'master',
+            hasPackageJson: false,
+            hasDockerfile: true,
+          },
+          presence: [
+            { registry: 'ghcr', published: false, drift: 'missing' },
+          ],
+        },
+      ],
+    });
+
+    const result = plan(audit, config);
+    expect(result.actions[0].defaultBranch).toBe('master');
   });
 
   it('generates prune action for orphans', () => {

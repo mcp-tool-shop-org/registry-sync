@@ -1,4 +1,4 @@
-import { fetchGitHub, fetchGitHubPaginated } from '../fetch.js';
+import { fetchGitHub, fetchGitHubPaginated, headGitHub } from '../fetch.js';
 import { validateRepoName } from '../config.js';
 import type { RepoInfo } from '../types.js';
 
@@ -97,9 +97,6 @@ export async function hasDockerfile(
 ): Promise<boolean> {
   const validOwner = validateRepoName(owner, 'owner');
   const validRepo = validateRepoName(repo, 'repo');
-  const data = await fetchGitHub<GitHubContent>(
-    `/repos/${validOwner}/${validRepo}/contents/Dockerfile`,
-  );
-  return data !== null;
+  return headGitHub(`/repos/${validOwner}/${validRepo}/contents/Dockerfile`);
 }
 
