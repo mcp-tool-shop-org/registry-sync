@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from 'vitest';
-import { pLimit, fetchGitHub, fetchGitHubPaginated, fetchNpm } from '../src/fetch.js';
+import {
+  pLimit,
+  fetchGitHub,
+  headGitHub,
+  fetchGitHubPaginated,
+  fetchNpm,
+  resetCooldowns,
+  parseRetryAfterMs,
+} from '../src/fetch.js';
 
 vi.mock('../src/auth.js', () => ({ getGitHubToken: () => 'test-token' }));
 
@@ -12,7 +20,7 @@ let mockFetch: ReturnType<typeof vi.fn>;
 beforeEach(async () => {
   mockFetch = vi.fn();
   vi.stubGlobal('fetch', mockFetch);
-  // Flush any pending acquireSlot timers from previous tests
+  resetCooldowns();
   await vi.runAllTimersAsync();
 });
 
@@ -355,5 +363,320 @@ describe('fetchNpm', () => {
     mockFetch.mockResolvedValueOnce(new Response('{}', { status: 200 }));
     await flush(fetchNpm('https://registry.npmjs.org/test'));
     expect(mockFetch.mock.calls[0][1].headers.Accept).toBe('application/vnd.npm.install.v1+json');
+  });
+
+  it('dispatches concurrent npm requests immediately without 400ms serial delay', async () => {
+    const startTimes: number[] = [];
+    mockFetch.mockImplementation(async () => {
+      startTimes.push(Date.now());
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    });
+
+    const t0 = Date.now();
+    await Promise.all([
+      fetchNpm('https://registry.npmjs.org/a'),
+      fetchNpm('https://registry.npmjs.org/b'),
+      fetchNpm('https://registry.npmjs.org/c'),
+    ]);
+
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    expect(startTimes).toEqual([t0, t0, t0]);
+  });
+
+  it('pauses sibling npm callers until Retry-After cooldown expires on 429', async () => {
+    const callTimes: number[] = [];
+    mockFetch
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('', { status: 429, headers: { 'retry-after': '3' } });
+      })
+      .mockImplementation(async () => {
+        callTimes.push(Date.now());
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+    const t0 = Date.now();
+    const p1 = fetchNpm('https://registry.npmjs.org/first');
+    // Allow p1's 429 response microtasks to settle and set cooldown
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const p2 = fetchNpm('https://registry.npmjs.org/sibling');
+
+    // Sibling must NOT fire immediately during cooldown
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(callTimes).toHaveLength(1);
+
+    // Once cooldown expires at 3000ms, both p1 retry and sibling proceed
+    await vi.advanceTimersByTimeAsync(1);
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1).toEqual({ ok: true });
+    expect(r2).toEqual({ ok: true });
+    expect(callTimes).toHaveLength(3);
+    expect(callTimes[1] - t0).toBeGreaterThanOrEqual(3000);
+    expect(callTimes[2] - t0).toBeGreaterThanOrEqual(3000);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// parseRetryAfterMs
+// ---------------------------------------------------------------------------
+
+describe('parseRetryAfterMs', () => {
+  it('parses numeric seconds', () => {
+    expect(parseRetryAfterMs('5')).toBe(5000);
+    expect(parseRetryAfterMs(' 2.5 ')).toBe(2500);
+  });
+
+  it('parses future HTTP-date values', () => {
+    const target = Math.ceil((Date.now() + 4000) / 1000) * 1000;
+    const future = new Date(target).toUTCString();
+    expect(parseRetryAfterMs(future)).toBe(target - Date.now());
+  });
+
+  it('returns 0 for null, empty, zero, negative, past, or invalid values', () => {
+    expect(parseRetryAfterMs(null)).toBe(0);
+    expect(parseRetryAfterMs('')).toBe(0);
+    expect(parseRetryAfterMs('   ')).toBe(0);
+    expect(parseRetryAfterMs('0')).toBe(0);
+    expect(parseRetryAfterMs('-5')).toBe(0);
+    expect(parseRetryAfterMs('not-a-date')).toBe(0);
+    expect(parseRetryAfterMs('5abc')).toBe(0);
+    const past = new Date(Date.now() - 5000).toUTCString();
+    expect(parseRetryAfterMs(past)).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Concurrency, reactive cooldown, paginated retry & headGitHub
+// ---------------------------------------------------------------------------
+
+describe('concurrency & reactive cooldown (github)', () => {
+  it('dispatches concurrent fetchGitHub requests immediately without 100ms serial delay', async () => {
+    const startTimes: number[] = [];
+    mockFetch.mockImplementation(async () => {
+      startTimes.push(Date.now());
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    });
+
+    const t0 = Date.now();
+    await Promise.all([fetchGitHub('/a'), fetchGitHub('/b'), fetchGitHub('/c')]);
+
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    expect(startTimes).toEqual([t0, t0, t0]);
+  });
+
+  it('pauses sibling GitHub callers until Retry-After cooldown expires on 429', async () => {
+    const callTimes: number[] = [];
+    mockFetch
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('', { status: 429, headers: { 'retry-after': '4' } });
+      })
+      .mockImplementation(async () => {
+        callTimes.push(Date.now());
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+    const t0 = Date.now();
+    const p1 = fetchGitHub('/first');
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const p2 = fetchGitHub('/sibling');
+
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(callTimes).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1).toEqual({ ok: true });
+    expect(r2).toEqual({ ok: true });
+    expect(callTimes).toHaveLength(3);
+    expect(callTimes[1] - t0).toBeGreaterThanOrEqual(4000);
+    expect(callTimes[2] - t0).toBeGreaterThanOrEqual(4000);
+  });
+
+  it('retries 403 secondary rate limit with retry-after and advances cooldown', async () => {
+    const callTimes: number[] = [];
+    mockFetch
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('You have exceeded a secondary rate limit.', {
+          status: 403,
+          headers: { 'x-ratelimit-remaining': '42', 'retry-after': '2' },
+        });
+      })
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+    const t0 = Date.now();
+    const result = await flush(fetchGitHub('/secondary'));
+    expect(result).toEqual({ ok: true });
+    expect(callTimes).toHaveLength(2);
+    expect(callTimes[1] - t0).toBeGreaterThanOrEqual(2000);
+  });
+
+  it('retries 403 secondary rate limit detected from response body without retry-after', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response('You have triggered an abuse detection mechanism', {
+        status: 403,
+        headers: { 'x-ratelimit-remaining': '42' },
+      }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+
+    const result = await flush(fetchGitHub('/abuse'));
+    expect(result).toEqual({ ok: true });
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries fetchGitHubPaginated on 429 and 503 and preserves Link origin validation', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: 1 }]), {
+        status: 200,
+        headers: { link: '<https://api.github.com/items?page=2>; rel="next"' },
+      }))
+      .mockResolvedValueOnce(new Response('', { status: 503, statusText: 'Unavailable' }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: 2 }]), {
+        status: 200,
+        // Untrusted origin must be ignored so token is never leaked
+        headers: { link: '<https://evil.example.com/items?page=3>; rel="next"' },
+      }));
+
+    const result = await flush(fetchGitHubPaginated('/items'));
+    expect(result).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+    expect(mockFetch.mock.calls.every(([u]) => String(u).startsWith('https://api.github.com/'))).toBe(true);
+  });
+
+  it('ignores malformed Link headers in fetchGitHubPaginated', async () => {
+    mockFetch.mockResolvedValueOnce(new Response(JSON.stringify([{ id: 1 }]), {
+      status: 200,
+      headers: { link: '<not a valid url>; rel="next"' },
+    }));
+
+    const result = await flush(fetchGitHubPaginated('/items'));
+    expect(result).toEqual([{ id: 1 }]);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not shorten an active cooldown when a shorter Retry-After arrives', async () => {
+    const callTimes: number[] = [];
+    mockFetch
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('', { status: 429, headers: { 'retry-after': '10' } });
+      })
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('', { status: 429, headers: { 'retry-after': '1' } });
+      })
+      .mockImplementation(async () => {
+        callTimes.push(Date.now());
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+    const t0 = Date.now();
+    const p1 = fetchGitHub('/long');
+    const p2 = fetchGitHub('/short');
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(callTimes).toHaveLength(2);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await Promise.all([p1, p2]);
+    expect(callTimes[2] - t0).toBeGreaterThanOrEqual(10000);
+  });
+
+  it('throws GITHUB_API after exhausting retries on 429 and secondary 403', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }));
+    await expect(flush(fetchGitHub('/rl-exhaust'))).rejects.toMatchObject({ code: 'GITHUB_API' });
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+
+    mockFetch.mockReset();
+    resetCooldowns();
+    mockFetch
+      .mockResolvedValueOnce(new Response('secondary rate limit', { status: 403, headers: { 'x-ratelimit-remaining': '10' } }))
+      .mockResolvedValueOnce(new Response('secondary rate limit', { status: 403, headers: { 'x-ratelimit-remaining': '10' } }))
+      .mockResolvedValueOnce(new Response('secondary rate limit', { status: 403, headers: { 'x-ratelimit-remaining': '10' } }))
+      .mockResolvedValueOnce(new Response('secondary rate limit', { status: 403, headers: { 'x-ratelimit-remaining': '10' } }));
+    await expect(flush(fetchGitHub('/sec-exhaust'))).rejects.toMatchObject({ code: 'GITHUB_API' });
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('treats 403 as non-retryable if reading response body rejects', async () => {
+    const res = new Response('', { status: 403, statusText: 'Forbidden' });
+    res.text = () => Promise.reject(new Error('stream error'));
+    mockFetch.mockResolvedValueOnce(res);
+
+    await expect(flush(fetchGitHub('/forbidden-bad-body'))).rejects.toMatchObject({ code: 'GITHUB_API' });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('throws NPM_API after exhausting retries on 429', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '1' } }));
+    await expect(flush(fetchNpm('https://registry.npmjs.org/rl-exhaust'))).rejects.toMatchObject({ code: 'NPM_API' });
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('headGitHub', () => {
+  it('sends HEAD request and returns true on 200 without reading body', async () => {
+    const jsonSpy = vi.fn();
+    const res = new Response(null, { status: 200 });
+    res.json = jsonSpy;
+    mockFetch.mockResolvedValueOnce(res);
+
+    const exists = await flush(headGitHub('/repos/org/repo/contents/Dockerfile'));
+    expect(exists).toBe(true);
+    expect(mockFetch.mock.calls[0][0]).toBe('https://api.github.com/repos/org/repo/contents/Dockerfile');
+    expect(mockFetch.mock.calls[0][1].method).toBe('HEAD');
+    expect(mockFetch.mock.calls[0][1].headers.Authorization).toBe('Bearer test-token');
+    expect(jsonSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns false on 404', async () => {
+    mockFetch.mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const exists = await flush(headGitHub('/repos/org/repo/contents/Dockerfile'));
+    expect(exists).toBe(false);
+  });
+
+  it('throws GITHUB_RATE_LIMIT on 403 with x-ratelimit-remaining: 0', async () => {
+    mockFetch.mockResolvedValueOnce(new Response(null, {
+      status: 403,
+      headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1700000000' },
+    }));
+    try {
+      await flush(headGitHub('/repos/org/repo/contents/Dockerfile'));
+      expect.fail('should throw');
+    } catch (err: any) {
+      expect(err.code).toBe('GITHUB_RATE_LIMIT');
+    }
+  });
+
+  it('retries on 429 and 502 then returns true', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'retry-after': '1' } }))
+      .mockResolvedValueOnce(new Response(null, { status: 502 }))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    const exists = await flush(headGitHub('/repos/org/repo/contents/Dockerfile'));
+    expect(exists).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(3);
   });
 });

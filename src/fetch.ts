@@ -5,21 +5,52 @@ const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 const MAX_RETRIES = 3;
 const BASE_DELAY = 1000;
 
-// --- Per-source throttle (mutex pattern from registry-stats) ---
+// --- Per-source reactive cooldown gate ---
 
-const locks = new Map<string, Promise<void>>();
+const pausedUntil = new Map<string, number>();
 
-const SOURCE_DELAYS: Record<string, number> = {
-  github: 100,  // 5000/hr → ~1.4/s, 100ms is conservative
-  npm: 400,     // safe for bulk reads
-};
+function sleep(ms: number): Promise<void> {
+  return new Promise<void>((r) => setTimeout(r, ms));
+}
 
-function acquireSlot(source: string): Promise<void> {
-  const delay = SOURCE_DELAYS[source] ?? 100;
-  const prev = locks.get(source) ?? Promise.resolve();
-  const slot = prev.then(() => new Promise<void>((r) => setTimeout(r, delay)));
-  locks.set(source, slot);
-  return prev;
+/** Clear all per-source cooldown windows (useful for unit-test isolation). */
+export function resetCooldowns(): void {
+  pausedUntil.clear();
+}
+
+/**
+ * Parse a Retry-After header value (delta-seconds or HTTP-date) into milliseconds.
+ * Returns 0 for missing, invalid, or past values.
+ */
+export function parseRetryAfterMs(header: string | null): number {
+  if (!header) return 0;
+  const trimmed = header.trim();
+  if (!trimmed) return 0;
+
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0;
+  }
+
+  const parsedDate = Date.parse(trimmed);
+  if (Number.isNaN(parsedDate)) return 0;
+  return Math.max(0, parsedDate - Date.now());
+}
+
+function triggerCooldown(source: string, waitMs: number): void {
+  const until = Date.now() + waitMs;
+  const existing = pausedUntil.get(source) ?? 0;
+  if (until > existing) {
+    pausedUntil.set(source, until);
+  }
+}
+
+async function waitForCooldown(source: string): Promise<void> {
+  while (true) {
+    const remaining = (pausedUntil.get(source) ?? 0) - Date.now();
+    if (remaining <= 0) return;
+    await sleep(remaining);
+  }
 }
 
 // --- Concurrency limiter ---
@@ -44,20 +75,25 @@ export function pLimit(concurrency: number) {
 
 // --- GitHub API fetch ---
 
-export async function fetchGitHub<T>(path: string): Promise<T | null> {
-  const token = getGitHubToken();
-  const url = path.startsWith('https://')
-    ? path
-    : `https://api.github.com${path}`;
+function resolveGitHubUrl(path: string): string {
+  return path.startsWith('https://') ? path : `https://api.github.com${path}`;
+}
 
-  await acquireSlot('github');
-
+async function githubRequest(
+  url: string,
+  method: 'GET' | 'HEAD',
+  allowNotFound: boolean,
+): Promise<Response | null> {
   let lastError: SyncError | undefined;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    await waitForCooldown('github');
+    const token = getGitHubToken();
+
     let res: Response;
     try {
       res = await fetch(url, {
+        method,
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
@@ -67,12 +103,12 @@ export async function fetchGitHub<T>(path: string): Promise<T | null> {
     } catch (err) {
       lastError = wrapError(err, 'GITHUB_API', 'Network error calling GitHub API');
       if (attempt === MAX_RETRIES) break;
-      await new Promise((r) => setTimeout(r, BASE_DELAY * 2 ** attempt));
+      await sleep(BASE_DELAY * 2 ** attempt);
       continue;
     }
 
-    if (res.status === 404) return null;
-    if (res.ok) return res.json() as Promise<T>;
+    if (allowNotFound && res.status === 404) return null;
+    if (res.ok) return res;
 
     if (res.status === 403) {
       const remaining = res.headers.get('x-ratelimit-remaining');
@@ -85,58 +121,76 @@ export async function fetchGitHub<T>(path: string): Promise<T | null> {
           'Wait for rate limit reset or use a token with higher limits',
         );
       }
+
+      const retryAfterHeader = res.headers.get('retry-after');
+      let isSecondary = Boolean(retryAfterHeader?.trim());
+      if (!isSecondary && method !== 'HEAD') {
+        const bodyText = await res.text().catch(() => '');
+        isSecondary = /secondary rate limit|abuse detection/i.test(bodyText);
+      }
+
+      if (isSecondary) {
+        const backoff = BASE_DELAY * 2 ** attempt;
+        const retryMs = parseRetryAfterMs(retryAfterHeader);
+        triggerCooldown('github', Math.max(backoff, retryMs));
+        lastError = new SyncError(
+          'GITHUB_API',
+          `GitHub API ${res.status}: ${res.statusText} (${url})`,
+          'Check token permissions and API status',
+          { retryable: true },
+        );
+        if (attempt === MAX_RETRIES) break;
+        continue;
+      }
     }
 
+    const retryable = RETRYABLE.has(res.status);
     lastError = new SyncError(
       'GITHUB_API',
       `GitHub API ${res.status}: ${res.statusText} (${url})`,
       'Check token permissions and API status',
-      { retryable: RETRYABLE.has(res.status) },
+      { retryable },
     );
 
-    if (!RETRYABLE.has(res.status) || attempt === MAX_RETRIES) break;
+    if (res.status === 429) {
+      const backoff = BASE_DELAY * 2 ** attempt;
+      const retryMs = parseRetryAfterMs(res.headers.get('retry-after'));
+      triggerCooldown('github', Math.max(backoff, retryMs));
+      if (attempt === MAX_RETRIES) break;
+      continue;
+    }
 
-    const retryAfter = res.headers.get('retry-after');
-    const backoff = BASE_DELAY * 2 ** attempt;
-    const retryMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : 0;
-    await new Promise((r) => setTimeout(r, Math.max(backoff, retryMs)));
+    if (!retryable || attempt === MAX_RETRIES) break;
+    await sleep(BASE_DELAY * 2 ** attempt);
   }
 
   throw lastError!;
 }
 
+export async function fetchGitHub<T>(path: string): Promise<T | null> {
+  const res = await githubRequest(resolveGitHubUrl(path), 'GET', true);
+  if (!res) return null;
+  return res.json() as Promise<T>;
+}
+
+/** Check GitHub resource existence via HEAD without fetching or parsing a response body. */
+export async function headGitHub(path: string): Promise<boolean> {
+  const res = await githubRequest(resolveGitHubUrl(path), 'HEAD', true);
+  return res !== null;
+}
+
 /** Paginated GitHub API fetch — follows Link: <next> headers. */
 export async function fetchGitHubPaginated<T>(path: string): Promise<T[]> {
   const results: T[] = [];
-  let url: string | null = path.startsWith('https://')
-    ? path
-    : `https://api.github.com${path}`;
+  let url: string | null = resolveGitHubUrl(path);
 
   while (url) {
-    const token = getGitHubToken();
-    await acquireSlot('github');
-
-    const res: Response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-    });
-
-    if (!res.ok) {
-      throw new SyncError(
-        'GITHUB_API',
-        `GitHub API ${res.status}: ${res.statusText}`,
-        'Check token permissions',
-      );
-    }
-
-    const data = (await res.json()) as T[];
+    const res = await githubRequest(url, 'GET', false);
+    const data = (await res!.json()) as T[];
     results.push(...data);
 
     // Parse Link header for next page (restrict to the GitHub API origin to prevent token leakage)
-    const link: string | null = res.headers.get('link');
+    const link: string | null = res!.headers.get('link');
     url = null;
     if (link) {
       const match: RegExpMatchArray | null = link.match(/<([^>]+)>;\s*rel="next"/);
@@ -159,11 +213,11 @@ export async function fetchGitHubPaginated<T>(path: string): Promise<T[]> {
 // --- npm registry fetch ---
 
 export async function fetchNpm<T>(url: string): Promise<T | null> {
-  await acquireSlot('npm');
-
   let lastError: SyncError | undefined;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    await waitForCooldown('npm');
+
     let res: Response;
     try {
       res = await fetch(url, {
@@ -172,22 +226,31 @@ export async function fetchNpm<T>(url: string): Promise<T | null> {
     } catch (err) {
       lastError = wrapError(err, 'NPM_API', 'Network error calling npm registry');
       if (attempt === MAX_RETRIES) break;
-      await new Promise((r) => setTimeout(r, BASE_DELAY * 2 ** attempt));
+      await sleep(BASE_DELAY * 2 ** attempt);
       continue;
     }
 
     if (res.status === 404) return null;
     if (res.ok) return res.json() as Promise<T>;
 
+    const retryable = RETRYABLE.has(res.status);
     lastError = new SyncError(
       'NPM_API',
       `npm API ${res.status}: ${res.statusText} (${url})`,
       'The package may not exist or npm may be rate-limiting',
-      { retryable: RETRYABLE.has(res.status) },
+      { retryable },
     );
 
-    if (!RETRYABLE.has(res.status) || attempt === MAX_RETRIES) break;
-    await new Promise((r) => setTimeout(r, BASE_DELAY * 2 ** attempt));
+    if (res.status === 429) {
+      const backoff = BASE_DELAY * 2 ** attempt;
+      const retryMs = parseRetryAfterMs(res.headers.get('retry-after'));
+      triggerCooldown('npm', Math.max(backoff, retryMs));
+      if (attempt === MAX_RETRIES) break;
+      continue;
+    }
+
+    if (!retryable || attempt === MAX_RETRIES) break;
+    await sleep(BASE_DELAY * 2 ** attempt);
   }
 
   throw lastError!;

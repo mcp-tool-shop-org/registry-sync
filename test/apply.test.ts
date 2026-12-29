@@ -26,6 +26,7 @@ describe('apply', () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubGlobal('fetch', vi.fn());
     process.env.GITHUB_TOKEN = 'test-token-123';
   });
@@ -308,6 +309,39 @@ describe('apply', () => {
     const result = await apply(plan, config);
     expect(result.results[0].success).toBe(true);
     expect(result.results[0].url).toBe('https://github.com/test-org/my-tool/pull/1');
+  });
+
+  it('skips GET /repos/{org}/{repo} when defaultBranch is provided on scaffold-workflow', async () => {
+    vi.mocked(fetchGitHub).mockResolvedValueOnce({ object: { sha: 'def456' } });
+    vi.mocked(globalThis.fetch)
+      .mockResolvedValueOnce(new Response('', { status: 201 }))
+      .mockResolvedValueOnce(new Response('', { status: 201 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ html_url: 'https://github.com/test-org/my-tool/pull/9' }), { status: 201 }),
+      );
+
+    const plan = makePlan({
+      actions: [
+        {
+          type: 'scaffold-workflow',
+          target: 'ghcr',
+          repo: 'my-tool',
+          defaultBranch: ' develop ',
+          details: 'No GHCR',
+          risk: 'medium',
+        },
+      ],
+      summary: { publish: 0, update: 0, scaffold: 1, prune: 0, skip: 0 },
+    });
+
+    const result = await apply(plan, config);
+    expect(result.results[0].success).toBe(true);
+    expect(result.results[0].url).toBe('https://github.com/test-org/my-tool/pull/9');
+    expect(fetchGitHub).toHaveBeenCalledTimes(1);
+    expect(fetchGitHub).toHaveBeenCalledWith('/repos/test-org/my-tool/git/ref/heads/develop');
+
+    const prBody = JSON.parse(vi.mocked(globalThis.fetch).mock.calls[2][1]!.body as string);
+    expect(prBody.base).toBe('develop');
   });
 
   it('tolerates 422 on branch creation (branch already exists)', async () => {

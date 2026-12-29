@@ -266,4 +266,62 @@ describe('audit', () => {
     const result = await audit(config);
     expect(result.repoCount).toBe(0);
   });
+
+  it('runs readPackageJson and hasDockerfile concurrently while honoring concurrency cap', async () => {
+    let active = 0;
+    let maxActive = 0;
+    let pkgStarted!: () => void;
+    let dockerStarted!: () => void;
+    const bothStarted = Promise.all([
+      new Promise<void>((r) => { pkgStarted = r; }),
+      new Promise<void>((r) => { dockerStarted = r; }),
+    ]);
+
+    setupMocks({ repos: [makeRepo('r1'), makeRepo('r2'), makeRepo('r3')] });
+    vi.mocked(readPackageJson).mockImplementation(async (_owner, repo) => {
+      active++;
+      maxActive = Math.max(maxActive, active);
+      if (repo === 'r1') pkgStarted();
+      await new Promise((r) => setTimeout(r, 15));
+      active--;
+      return null;
+    });
+    vi.mocked(hasDockerfile).mockImplementation(async (_owner, repo) => {
+      active++;
+      maxActive = Math.max(maxActive, active);
+      if (repo === 'r1') dockerStarted();
+      await new Promise((r) => setTimeout(r, 15));
+      active--;
+      return false;
+    });
+
+    const auditPromise = audit(config, undefined, { concurrency: 2 });
+    await bothStarted;
+    await auditPromise;
+
+    expect(maxActive).toBe(2);
+  });
+
+  it('enforces concurrency=1 strictly across readPackageJson and hasDockerfile', async () => {
+    let active = 0;
+    let maxActive = 0;
+    setupMocks({ repos: [makeRepo('r1'), makeRepo('r2')] });
+    vi.mocked(readPackageJson).mockImplementation(async () => {
+      active++;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      return null;
+    });
+    vi.mocked(hasDockerfile).mockImplementation(async () => {
+      active++;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      return false;
+    });
+
+    await audit(config, undefined, { concurrency: 1 });
+    expect(maxActive).toBe(1);
+  });
 });
