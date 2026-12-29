@@ -51,11 +51,17 @@ export async function audit(
 
   // 3. Enrich each repo with package.json + Dockerfile info concurrently per repo
   const limit = pLimit(concurrency);
-  const enriched: RepoInfo[] = [];
-  let done = 0;
-
-  await Promise.all(
-    repos.map(async (repo) => {
+  const npmLimit = pLimit(concurrency);
+  let scanned = 0;
+  let checked = 0;
+  const [containers, rows] = await Promise.all([
+    config.targets.ghcr.enabled
+      ? limit(() => {
+          progress('Checking GHCR', 0, 0);
+          return listGhcrPackages(config.org);
+        })
+      : [],
+    Promise.all(repos.map(async (repo): Promise<AuditRow> => {
       const [owner] = repo.fullName.split('/');
       const [pkg, dockerfile] = await Promise.all([
         limit(() => readPackageJson(owner, repo.name)),
@@ -71,77 +77,45 @@ export async function audit(
         packageJsonPrivate: pkg?.private,
       };
 
-      enriched.push(enrichedRepo);
-      done++;
-      progress('Scanning repos', done, repos.length);
-    }),
-  );
-
-  // 4. Check npm presence for repos with package.json
-  const rows: AuditRow[] = [];
-  done = 0;
-  const npmCandidates = enriched.filter(
-    (r) => r.hasPackageJson && !r.packageJsonPrivate && r.packageJsonName,
-  );
-
-  await Promise.all(
-    npmCandidates.map((repo) =>
-      limit(async () => {
-        const npmInfo = await getNpmPackageInfo(repo.packageJsonName!);
-        const presence: RegistryPresence[] = [];
-
-        if (config.targets.npm.enabled) {
-          if (npmInfo) {
-            const cmp = compareSemver(
-              repo.packageJsonVersion || '0.0.0',
-              npmInfo.latestVersion,
-            );
-            const drift = cmp === 1 ? 'behind' : cmp === 0 ? 'current' : 'ahead';
-            presence.push({
-              registry: 'npmjs',
-              published: true,
-              publishedVersion: npmInfo.latestVersion,
-              lastPublished: npmInfo.lastPublished,
-              drift,
-            });
-          } else {
-            presence.push({
-              registry: 'npmjs',
-              published: false,
-              drift: 'missing',
-            });
-          }
-        }
-
-        rows.push({ repo, presence });
-        done++;
-        progress('Checking npm', done, npmCandidates.length);
-      }),
-    ),
-  );
-
-  // Add rows for repos without npm presence (private, no package.json, etc.)
-  for (const repo of enriched) {
-    if (rows.some((r) => r.repo.name === repo.name)) continue;
-
-    const presence: RegistryPresence[] = [];
-    if (config.targets.npm.enabled) {
-      if (repo.packageJsonPrivate) {
+      progress('Scanning repos', ++scanned, repos.length);
+      const presence: RegistryPresence[] = [];
+      if (config.targets.npm.enabled && pkg?.private) {
         presence.push({ registry: 'npmjs', published: false, drift: 'private' });
-      } else if (!repo.hasPackageJson) {
-        // No package.json — npm not applicable, omit from presence
+      } else if (config.targets.npm.enabled && pkg?.name) {
+        // Start npm as soon as this repository is ready.
+        const name = pkg.name;
+        const npmInfo = await npmLimit(() => getNpmPackageInfo(name));
+        if (npmInfo) {
+          const cmp = compareSemver(
+            pkg.version || '0.0.0',
+            npmInfo.latestVersion,
+          );
+          const drift = cmp === 1 ? 'behind' : cmp === 0 ? 'current' : 'ahead';
+          presence.push({
+            registry: 'npmjs',
+            published: true,
+            publishedVersion: npmInfo.latestVersion,
+            lastPublished: npmInfo.lastPublished,
+            drift,
+          });
+        } else {
+          presence.push({
+            registry: 'npmjs',
+            published: false,
+            drift: 'missing',
+          });
+        }
       }
-    }
-    rows.push({ repo, presence });
-  }
+      if (config.targets.npm.enabled) progress('Checking npm', ++checked, repos.length);
+      return { repo: enrichedRepo, presence };
+    })),
+  ]);
 
-  // 5. Check GHCR presence
+  // 4. Check GHCR presence
   const orphans: OrphanEntry[] = [];
 
   if (config.targets.ghcr.enabled) {
-    progress('Checking GHCR', 0, 0);
-    const containers = await listGhcrPackages(config.org);
-    const repoNames = new Set(enriched.map((r) => r.name));
+    const repoNames = new Set(rows.map(r => r.repo.name));
 
     for (const container of containers) {
       // Normalize: GHCR names may use nested paths like "claude-toolstack/gateway"
@@ -197,7 +171,7 @@ export async function audit(
   return {
     org: config.org,
     generatedAt: new Date().toISOString(),
-    repoCount: enriched.length,
+    repoCount: rows.length,
     rows,
     orphans,
   };

@@ -281,7 +281,7 @@ async function runApply(args: ParsedArgs): Promise<void> {
 
   const result = await apply(planResult, config, (p) => {
     process.stderr.write(`\r${DIM}Applying... ${p.current}/${p.total}${RESET}`);
-  }, { limit: args.limit });
+  }, { limit: args.limit, concurrency: args.concurrency });
   process.stderr.write('\r\x1b[K');
 
   const output = formatApplyJson(result);

@@ -597,12 +597,7 @@
             {
               "in": "apply",
               "kind": "catch",
-              "line": 48
-            },
-            {
-              "in": "createIssue",
-              "kind": "throw",
-              "line": 133
+              "line": 54
             },
             {
               "in": "createIssue",
@@ -610,32 +605,37 @@
               "line": 142
             },
             {
-              "in": "createWorkflowPR",
+              "in": "createIssue",
               "kind": "throw",
-              "line": 214
+              "line": 151
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 227
+              "line": 223
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 249
+              "line": 236
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 276
+              "line": 258
             },
             {
               "in": "createWorkflowPR",
               "kind": "throw",
-              "line": 303
+              "line": 285
+            },
+            {
+              "in": "createWorkflowPR",
+              "kind": "throw",
+              "line": 312
             }
           ],
-          "hash": "cd6ee5d54c35de3bb8cd6a47d2fc7c52c7a2ac63edafbfdbb764028984fe434b",
+          "hash": "b103257b5cfbafd2461611056ad761020238c62e13ff3fb5a01071cfadd673e9",
           "importsFiles": [
             "src/auth.ts",
             "src/config.ts",
@@ -648,7 +648,14 @@
             {
               "calls": [
                 {
-                  "line": 92,
+                  "line": 41,
+                  "name": "pLimit",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  }
+                },
+                {
+                  "line": 101,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
@@ -656,7 +663,7 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 93,
+                  "line": 102,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
@@ -664,7 +671,24 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 203,
+                  "line": 108,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "createIssue"
+                },
+                {
+                  "branch": "res.status === 422",
+                  "line": 128,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "createIssue"
+                },
+                {
+                  "line": 212,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
@@ -672,10 +696,18 @@
                   "via": "createWorkflowPR"
                 },
                 {
-                  "line": 204,
+                  "line": 213,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
+                  },
+                  "via": "createWorkflowPR"
+                },
+                {
+                  "line": 240,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
                   },
                   "via": "createWorkflowPR"
                 }
@@ -688,7 +720,7 @@
             {
               "calls": [
                 {
-                  "line": 92,
+                  "line": 101,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
@@ -696,7 +728,7 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 93,
+                  "line": 102,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
@@ -704,7 +736,24 @@
                   "via": "createIssue"
                 },
                 {
-                  "line": 203,
+                  "line": 108,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "createIssue"
+                },
+                {
+                  "branch": "res.status === 422",
+                  "line": 128,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "createIssue"
+                },
+                {
+                  "line": 212,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
@@ -712,10 +761,18 @@
                   "via": "createWorkflowPR"
                 },
                 {
-                  "line": 204,
+                  "line": 213,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
+                  },
+                  "via": "createWorkflowPR"
+                },
+                {
+                  "line": 240,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
                   },
                   "via": "createWorkflowPR"
                 }
@@ -728,17 +785,32 @@
             {
               "calls": [
                 {
-                  "line": 92,
+                  "line": 101,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
                   }
                 },
                 {
-                  "line": 93,
+                  "line": 102,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
+                  }
+                },
+                {
+                  "line": 108,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  }
+                },
+                {
+                  "branch": "res.status === 422",
+                  "line": 128,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
                   }
                 }
               ],
@@ -750,17 +822,24 @@
             {
               "calls": [
                 {
-                  "line": 203,
+                  "line": 212,
                   "name": "getGitHubToken",
                   "target": {
                     "file": "src/auth.ts"
                   }
                 },
                 {
-                  "line": 204,
+                  "line": 213,
                   "name": "validateRepoName",
                   "target": {
                     "file": "src/config.ts"
+                  }
+                },
+                {
+                  "line": 240,
+                  "name": "githubWrite",
+                  "target": {
+                    "file": "src/fetch.ts"
                   }
                 }
               ],
@@ -777,7 +856,7 @@
           "exports": [
             "audit"
           ],
-          "hash": "1269b1ef97496e08f4af9a1148b36994995bcc9c239e7984a56213ff8db2cc7f",
+          "hash": "9c40c56a52ecea41c980fe1215337edff8d5e98c02258646073a4c5338a02016",
           "importsFiles": [
             "src/fetch.ts",
             "src/providers/ghcr.ts",
@@ -806,37 +885,37 @@
                 },
                 {
                   "line": 61,
+                  "name": "listGhcrPackages",
+                  "target": {
+                    "file": "src/providers/ghcr.ts"
+                  }
+                },
+                {
+                  "line": 67,
                   "name": "readPackageJson",
                   "target": {
                     "file": "src/providers/github.ts"
                   }
                 },
                 {
-                  "line": 62,
+                  "line": 68,
                   "name": "hasDockerfile",
                   "target": {
                     "file": "src/providers/github.ts"
                   }
                 },
                 {
-                  "line": 90,
+                  "line": 87,
                   "name": "getNpmPackageInfo",
                   "target": {
                     "file": "src/providers/npm.ts"
                   }
                 },
                 {
-                  "line": 95,
+                  "line": 89,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/semver.ts"
-                  }
-                },
-                {
-                  "line": 143,
-                  "name": "listGhcrPackages",
-                  "target": {
-                    "file": "src/providers/ghcr.ts"
                   }
                 }
               ],
@@ -914,7 +993,7 @@
               "line": 462
             }
           ],
-          "hash": "1288184c48279bdfe1a5f211a8eef2cf9cc01b1ff6d740eedf180763c0780c47",
+          "hash": "023b61674dddd5ef4721a9d7d547b0b1ae7e3dc6ba30e95a996fde78b3fdae90",
           "importsFiles": [
             "src/apply.ts",
             "src/audit.ts",
@@ -1184,37 +1263,37 @@
                     },
                     {
                       "line": 61,
+                      "name": "listGhcrPackages",
+                      "target": {
+                        "file": "src/providers/ghcr.ts"
+                      }
+                    },
+                    {
+                      "line": 67,
                       "name": "readPackageJson",
                       "target": {
                         "file": "src/providers/github.ts"
                       }
                     },
                     {
-                      "line": 62,
+                      "line": 68,
                       "name": "hasDockerfile",
                       "target": {
                         "file": "src/providers/github.ts"
                       }
                     },
                     {
-                      "line": 90,
+                      "line": 87,
                       "name": "getNpmPackageInfo",
                       "target": {
                         "file": "src/providers/npm.ts"
                       }
                     },
                     {
-                      "line": 95,
+                      "line": 89,
                       "name": "compareSemver",
                       "target": {
                         "file": "src/semver.ts"
-                      }
-                    },
-                    {
-                      "line": 143,
-                      "name": "listGhcrPackages",
-                      "target": {
-                        "file": "src/providers/ghcr.ts"
                       }
                     }
                   ],
@@ -1275,37 +1354,37 @@
                     },
                     {
                       "line": 61,
+                      "name": "listGhcrPackages",
+                      "target": {
+                        "file": "src/providers/ghcr.ts"
+                      }
+                    },
+                    {
+                      "line": 67,
                       "name": "readPackageJson",
                       "target": {
                         "file": "src/providers/github.ts"
                       }
                     },
                     {
-                      "line": 62,
+                      "line": 68,
                       "name": "hasDockerfile",
                       "target": {
                         "file": "src/providers/github.ts"
                       }
                     },
                     {
-                      "line": 90,
+                      "line": 87,
                       "name": "getNpmPackageInfo",
                       "target": {
                         "file": "src/providers/npm.ts"
                       }
                     },
                     {
-                      "line": 95,
+                      "line": 89,
                       "name": "compareSemver",
                       "target": {
                         "file": "src/semver.ts"
-                      }
-                    },
-                    {
-                      "line": 143,
-                      "name": "listGhcrPackages",
-                      "target": {
-                        "file": "src/providers/ghcr.ts"
                       }
                     }
                   ],
@@ -1383,37 +1462,37 @@
                     },
                     {
                       "line": 61,
+                      "name": "listGhcrPackages",
+                      "target": {
+                        "file": "src/providers/ghcr.ts"
+                      }
+                    },
+                    {
+                      "line": 67,
                       "name": "readPackageJson",
                       "target": {
                         "file": "src/providers/github.ts"
                       }
                     },
                     {
-                      "line": 62,
+                      "line": 68,
                       "name": "hasDockerfile",
                       "target": {
                         "file": "src/providers/github.ts"
                       }
                     },
                     {
-                      "line": 90,
+                      "line": 87,
                       "name": "getNpmPackageInfo",
                       "target": {
                         "file": "src/providers/npm.ts"
                       }
                     },
                     {
-                      "line": 95,
+                      "line": 89,
                       "name": "compareSemver",
                       "target": {
                         "file": "src/semver.ts"
-                      }
-                    },
-                    {
-                      "line": 143,
-                      "name": "listGhcrPackages",
-                      "target": {
-                        "file": "src/providers/ghcr.ts"
                       }
                     }
                   ],
@@ -1444,7 +1523,14 @@
                 {
                   "inner": [
                     {
-                      "line": 92,
+                      "line": 41,
+                      "name": "pLimit",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      }
+                    },
+                    {
+                      "line": 101,
                       "name": "getGitHubToken",
                       "target": {
                         "file": "src/auth.ts"
@@ -1452,7 +1538,7 @@
                       "via": "createIssue"
                     },
                     {
-                      "line": 93,
+                      "line": 102,
                       "name": "validateRepoName",
                       "target": {
                         "file": "src/config.ts"
@@ -1460,7 +1546,24 @@
                       "via": "createIssue"
                     },
                     {
-                      "line": 203,
+                      "line": 108,
+                      "name": "githubWrite",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      },
+                      "via": "createIssue"
+                    },
+                    {
+                      "branch": "res.status === 422",
+                      "line": 128,
+                      "name": "githubWrite",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      },
+                      "via": "createIssue"
+                    },
+                    {
+                      "line": 212,
                       "name": "getGitHubToken",
                       "target": {
                         "file": "src/auth.ts"
@@ -1468,10 +1571,18 @@
                       "via": "createWorkflowPR"
                     },
                     {
-                      "line": 204,
+                      "line": 213,
                       "name": "validateRepoName",
                       "target": {
                         "file": "src/config.ts"
+                      },
+                      "via": "createWorkflowPR"
+                    },
+                    {
+                      "line": 240,
+                      "name": "githubWrite",
+                      "target": {
+                        "file": "src/fetch.ts"
                       },
                       "via": "createWorkflowPR"
                     }
@@ -1622,6 +1733,7 @@
             "fetchGitHub",
             "fetchGitHubPaginated",
             "fetchNpm",
+            "githubWrite",
             "headGitHub",
             "pLimit",
             "parseRetryAfterMs",
@@ -1631,35 +1743,35 @@
             {
               "in": "githubRequest",
               "kind": "catch",
-              "line": 103
+              "line": 114
             },
             {
               "in": "githubRequest",
               "kind": "throw",
-              "line": 118
+              "line": 129
             },
             {
               "in": "githubRequest",
               "kind": "throw",
-              "line": 167
+              "line": 178
             },
             {
               "in": "fetchGitHubPaginated",
               "kind": "catch",
-              "line": 203
+              "line": 214
             },
             {
               "in": "fetchNpm",
               "kind": "catch",
-              "line": 226
+              "line": 237
             },
             {
               "in": "fetchNpm",
               "kind": "throw",
-              "line": 256
+              "line": 267
             }
           ],
-          "hash": "ba21a2e84293e588b5713bf42e9fd86a86b1fa699c25588d75f74c9c5c023aec",
+          "hash": "d5251a591b8bc266981873ac0e71f11b0d7dbef9264c4d9ce58ff8de5e38b71a",
           "importOrder": [
             "src/errors.ts",
             "src/auth.ts"
@@ -1935,7 +2047,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "b9ac49d5061b870134075e456d3d73dc09354dea092b5fded3866186a25abd70",
+          "hash": "aad6597cf3015c3252725b38d21a38a0ea37b45ec4e5d0f68a413a1bce56c6db",
           "importNames": [
             {
               "form": "import",
@@ -1980,7 +2092,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "462ddbf339c4c3a4a7cdd0e45e1835a4f61e8515961a2bbad39e78786edcea44",
+          "hash": "2a2f05b279e709c6def464afe97d705d7d4d296619ab89c4ebc37e745e5c6a4d",
           "importNames": [
             {
               "form": "import",
@@ -2071,7 +2183,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "ceaa391533562f16927b2acc3a80aefc91237d051ca95e1afcfe719ef9357225",
+          "hash": "f335559d6f81118c5f039dcc0bd82d2bdae63591f2af92a2a49151627ba04020",
           "importNames": [
             {
               "form": "import",
@@ -2106,13 +2218,15 @@
             "src/audit.ts",
             "src/errors.ts",
             "src/types.ts",
-            "src/config.ts"
+            "src/config.ts",
+            "src/fetch.ts"
           ],
           "importsFiles": [
             "src/audit.ts",
             "src/cli.ts",
             "src/config.ts",
             "src/errors.ts",
+            "src/fetch.ts",
             "src/types.ts"
           ],
           "packages": [
@@ -2278,7 +2392,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "7af69c816696c1a8ed65b73b4534407cba63b938b74dd97b714cddaa1c87831c",
+          "hash": "9287d9ba45c979fa98149b4af6d1a78ae90b891f06282826807f04236b1d5844",
           "importNames": [
             {
               "form": "import",
@@ -2955,7 +3069,6 @@
       "runsCount": 4,
       "secrets": [],
       "sends": {
-        "changesRepositories": true,
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
@@ -3503,7 +3616,6 @@
       "runsCount": 1,
       "secrets": [],
       "sends": {
-        "changesRepositories": true,
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
@@ -3529,7 +3641,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "33cd1d7f2ec071dfb600ea977f1c0f54152e98c1",
+    "commit": "6df519397d8524f2899fd3175910e6910d84f9f4",
     "tracked": 90
   },
   "landings": [

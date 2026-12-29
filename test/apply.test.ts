@@ -3,7 +3,10 @@ import { apply } from '../src/apply.js';
 import { fetchGitHub } from '../src/fetch.js';
 import type { PlanResult, SyncConfig } from '../src/types.js';
 
-vi.mock('../src/fetch.js');
+vi.mock('../src/fetch.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/fetch.js')>(),
+  fetchGitHub: vi.fn(),
+}));
 vi.mock('../src/auth.js', () => ({ getGitHubToken: () => 'test-token-123' }));
 
 const config: SyncConfig = {
@@ -515,6 +518,35 @@ describe('apply', () => {
     const result = await apply(plan, config);
     expect(result.results[0].success).toBe(true);
     expect(result.results[0].url).toBeUndefined();
+  });
+
+  it('bounds independent writes and retains plan order for 50 actions', async () => {
+    const plan = makePlan({
+      actions: Array.from({ length: 50 }, (_, i) => ({
+        repo: 'r' + (i % 25), target: i < 30 ? 'npmjs' : 'ghcr',
+        type: i < 30 ? 'publish' : 'scaffold-workflow',
+        defaultBranch: 'main', details: '', risk: 'medium',
+      })),
+    });
+    vi.mocked(fetchGitHub).mockResolvedValue({ object: { sha: 'abc123' } });
+    const active = new Set<string>();
+    let peak = 0;
+    vi.mocked(globalThis.fetch).mockImplementation(async input => {
+      const key = new URL(String(input)).pathname.split('/')[3];
+      expect(active.has(key)).toBe(false);
+      active.add(key);
+      peak = Math.max(peak, active.size);
+      await new Promise(resolve => setImmediate(resolve));
+      active.delete(key);
+      return Response.json({ html_url: 'https://example.org/' + key }, { status: 201 });
+    });
+    const result = await apply(plan, config, undefined, { concurrency: 3 });
+    expect(result.summary.succeeded).toBe(50);
+    expect(result.results.map(r => r.action)).toEqual(plan.actions);
+    expect(peak).toBe(3);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(90);
+    expect(fetchGitHub).toHaveBeenCalledTimes(20);
+    console.log('50 actions, 110 calls, peak writes', peak);
   });
 
   // --- Mixed success/failure ---

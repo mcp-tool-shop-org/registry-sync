@@ -5,13 +5,14 @@ import type {
   ApplyAction,
   PlannedAction,
 } from './types.js';
-import { fetchGitHub } from './fetch.js';
+import { fetchGitHub, githubWrite, pLimit } from './fetch.js';
 import { SyncError } from './errors.js';
 import { getGitHubToken } from './auth.js';
 import { validateRepoName } from './config.js';
 
 export interface ApplyOptions {
   limit?: number;
+  concurrency?: number;
 }
 
 export interface ApplyProgress {
@@ -37,20 +38,28 @@ export async function apply(
   let failed = 0;
   const skipped = planResult.summary.skip;
 
-  for (let i = 0; i < actionable.length; i++) {
-    onProgress?.({ current: i + 1, total: actionable.length });
-    const action = actionable[i];
-
-    try {
-      const url = await executeAction(action, config);
-      results.push({ action, success: true, url });
-      succeeded++;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      results.push({ action, success: false, error: msg });
-      failed++;
-    }
-  }
+  const limit = pLimit(Math.max(1, Math.min(20, options?.concurrency ?? 5)));
+  const tails = new Map<string, Promise<void>>();
+  let started = 0;
+  await Promise.all(actionable.map((action, i) => {
+    // Each repository keeps plan order without holding an idle worker.
+    const key = (action.issueRepo ?? action.repo).toLowerCase();
+    const previous = tails.get(key) ?? Promise.resolve();
+    const next = previous.then(() => limit(async () => {
+      onProgress?.({ current: ++started, total: actionable.length });
+      try {
+        const url = await executeAction(action, config);
+        results[i] = { action, success: true, url };
+        succeeded++;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        results[i] = { action, success: false, error: msg };
+        failed++;
+      }
+    }));
+    tails.set(key, next);
+    return next;
+  }));
 
   return {
     org: planResult.org,
@@ -96,7 +105,7 @@ async function createIssue(
   // caller could build an ApplyAction by hand without going through plan()/loadConfig().
   const issueRepo = validateRepoName(action.issueRepo ?? action.repo, 'issueRepo');
 
-  const res = await fetch(
+  const res = await githubWrite(
     `https://api.github.com/repos/${validOrg}/${issueRepo}/issues`,
     {
       method: 'POST',
@@ -116,7 +125,7 @@ async function createIssue(
 
   if (!res.ok) {
     if (res.status === 422) {
-      const retry = await fetch(
+      const retry = await githubWrite(
         `https://api.github.com/repos/${validOrg}/${issueRepo}/issues`,
         {
           method: 'POST',
@@ -228,7 +237,7 @@ async function createWorkflowPR(
   }
   const baseSha = refData.object.sha;
 
-  const createRef = await fetch(
+  const createRef = await githubWrite(
     `https://api.github.com/repos/${validOrg}/${repo}/git/refs`,
     {
       method: 'POST',
@@ -254,7 +263,7 @@ async function createWorkflowPR(
   }
 
   const workflowContent = generatePublishWorkflow();
-  const contentRes = await fetch(
+  const contentRes = await githubWrite(
     `https://api.github.com/repos/${validOrg}/${repo}/contents/.github/workflows/publish.yml`,
     {
       method: 'PUT',
@@ -280,7 +289,7 @@ async function createWorkflowPR(
     );
   }
 
-  const prRes = await fetch(
+  const prRes = await githubWrite(
     `https://api.github.com/repos/${validOrg}/${repo}/pulls`,
     {
       method: 'POST',

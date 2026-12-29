@@ -57,6 +57,19 @@ function setupMocks(opts: MockOpts = {}) {
 beforeEach(() => { vi.resetAllMocks(); });
 
 describe('audit', () => {
+  it('queries npm and GHCR before the last scan completes', async () => {
+    setupMocks({ repos: [makeRepo('fast'), makeRepo('slow')], packageJsons: { fast: { name: 'fast' } } });
+    let release!: () => void;
+    const pending = new Promise<boolean>(resolve => { release = () => resolve(false); });
+    vi.mocked(hasDockerfile).mockImplementation(async (_, repo) => repo === 'slow' ? pending : false);
+    const result = audit(config);
+    await new Promise(resolve => setImmediate(resolve));
+    const calls = [listGhcrPackages, getNpmPackageInfo].map(fn => vi.mocked(fn).mock.calls.length);
+    release();
+    await result;
+    expect(calls).toEqual([1, 1]);
+    console.log('GHCR and npm calls while scan blocked', calls);
+  });
   it('returns AuditResult with correct org and repoCount', async () => {
     setupMocks({ repos: [makeRepo('a'), makeRepo('b')] });
     const result = await audit(config);
@@ -173,6 +186,7 @@ describe('audit', () => {
     );
     const npm = result.rows[0].presence.find(p => p.registry === 'npmjs');
     expect(npm).toBeUndefined();
+    expect(getNpmPackageInfo).not.toHaveBeenCalled();
   });
 
   it('skips npm for private packages', async () => {

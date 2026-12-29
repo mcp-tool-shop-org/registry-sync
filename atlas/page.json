@@ -30,31 +30,57 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 17,
+      "changed": 8,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "sequence",
+        "sentence": "In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.",
+        "subjects": [
+          "src/audit.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/audit.ts, `audit` lost a step, `listGhcrPackages`.",
+        "subjects": [
+          "src/audit.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.",
+        "subjects": [
+          "src/audit.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "And 7 more changes to the order of work.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-29; 17 files changed content.",
+        "sentence": "8 files changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "342007cbb0cf0383f6c2b347a0b563aacbbf7194",
-      "generatedAt": "2026-12-29T18:15:43.700Z"
+      "commit": "33cd1d7f2ec071dfb600ea977f1c0f54152e98c1",
+      "generatedAt": "2026-12-29T18:26:31.691Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "33cd1d7f2ec071dfb600ea977f1c0f54152e98c1",
+  "commit": "6df519397d8524f2899fd3175910e6910d84f9f4",
   "defaultBranch": "main",
   "derived": "7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.",
   "doors": [
@@ -94,8 +120,7 @@
       "runsCount": 2,
       "runsMore": 0,
       "sends": [
-        "uploads coverage to Codecov",
-        "changes other repositories through the GitHub API"
+        "uploads coverage to Codecov"
       ],
       "stages": [],
       "triggers": [
@@ -249,9 +274,7 @@
       ],
       "runsCount": 1,
       "runsMore": 0,
-      "sends": [
-        "changes other repositories through the GitHub API"
-      ],
+      "sends": [],
       "stages": [],
       "triggers": []
     }
@@ -268,7 +291,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T18:26:31.691Z",
+  "generatedAt": "2026-12-29T22:31:56.919Z",
   "limits": [
     "4 writes and 3 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.",
@@ -313,6 +336,12 @@
               "phrase": "`pLimit`"
             },
             {
+              "name": "listGhcrPackages",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`listGhcrPackages`"
+            },
+            {
               "name": "readPackageJson",
               "part": "src",
               "partLabel": "src",
@@ -335,12 +364,6 @@
               "part": "src",
               "partLabel": "src",
               "phrase": "`compareSemver`"
-            },
-            {
-              "name": "listGhcrPackages",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`listGhcrPackages`"
             }
           ]
         },
@@ -364,6 +387,12 @@
               "phrase": "`pLimit`"
             },
             {
+              "name": "listGhcrPackages",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`listGhcrPackages`"
+            },
+            {
               "name": "readPackageJson",
               "part": "src",
               "partLabel": "src",
@@ -386,12 +415,6 @@
               "part": "src",
               "partLabel": "src",
               "phrase": "`compareSemver`"
-            },
-            {
-              "name": "listGhcrPackages",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`listGhcrPackages`"
             }
           ]
         },
@@ -415,6 +438,12 @@
               "phrase": "`pLimit`"
             },
             {
+              "name": "listGhcrPackages",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`listGhcrPackages`"
+            },
+            {
               "name": "readPackageJson",
               "part": "src",
               "partLabel": "src",
@@ -437,12 +466,6 @@
               "part": "src",
               "partLabel": "src",
               "phrase": "`compareSemver`"
-            },
-            {
-              "name": "listGhcrPackages",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`listGhcrPackages`"
             }
           ]
         },
@@ -454,16 +477,10 @@
           "phrase": "`apply`",
           "steps": [
             {
-              "name": "getGitHubToken",
+              "name": "pLimit",
               "part": "src",
               "partLabel": "src",
-              "phrase": "`getGitHubToken`"
-            },
-            {
-              "name": "validateRepoName",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`validateRepoName`"
+              "phrase": "`pLimit`"
             },
             {
               "name": "getGitHubToken",
@@ -476,6 +493,30 @@
               "part": "src",
               "partLabel": "src",
               "phrase": "`validateRepoName`"
+            },
+            {
+              "name": "githubWrite",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`githubWrite`"
+            },
+            {
+              "name": "getGitHubToken",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`getGitHubToken`"
+            },
+            {
+              "name": "validateRepoName",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`validateRepoName`"
+            },
+            {
+              "name": "githubWrite",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`githubWrite`"
             }
           ]
         }
