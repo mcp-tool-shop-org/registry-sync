@@ -1,21 +1,14 @@
 # registry-sync: how it works
 
-Mapped at 2026-12-29 from commit 342007c by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 33cd1d7 by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.
 
-## What changed since 2026-12-05 (8a1f5ee)
+## What changed since 2026-12-29 (342007c)
 
-- CI's push trigger now also names `eslint.config.mjs` and `tsconfig.json`.
-- CI now also checks src/.
-- Publish now also checks src/.
-- And 1 more change to a door.
-- README.md is now also read by test/fuzz.test.ts.
-- package.json is now also read by test/site-a11y.test.ts.
-- In src/apply.ts, `apply` gained a step, `validateRepoName`, after `getGitHubToken`.
-- 7 files added and 24 changed content, across 5 parts.
+Nothing structural changed since 2026-12-29; 17 files changed content.
 
 ## What comes in
 
@@ -107,7 +100,7 @@ Beside the path, src/cli.ts also calls src/audit.ts, src/format/json.ts, src/for
 
 ## What this map cannot see
 
-- 4 writes and 4 reads go to a path their caller passes, not to this repository.
+- 4 writes and 3 reads go to a path their caller passes, not to this repository.
 - 2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.
 - 1 read goes to the directory the command is run in (registry-sync.config.json) or a path its caller passes, not to this repository.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
