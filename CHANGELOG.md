@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.4] - 2026-12-29
+
+### Performance
+- Overlap independent GHCR and npm registry lookups during `audit()` and skip npm probes when the npm target is disabled (#30)
+- Add bounded concurrent execution with per-destination ordering and non-replaying throttle backoff in `apply()` (use `--concurrency 1` for strictly serial staged rollouts) (#30)
+
 ## [1.2.3] - 2026-12-29
 
 ### Performance
