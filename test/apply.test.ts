@@ -347,6 +347,93 @@ describe('apply', () => {
     expect(prBody.base).toBe('develop');
   });
 
+  it('[eeb09f5b] encodes valid slash-separated defaultBranch segments safely', async () => {
+    vi.mocked(fetchGitHub).mockResolvedValueOnce({ object: { sha: 'def456' } });
+    vi.mocked(globalThis.fetch)
+      .mockResolvedValueOnce(new Response('', { status: 201 }))
+      .mockResolvedValueOnce(new Response('', { status: 201 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ html_url: 'https://github.com/test-org/my-tool/pull/10' }), { status: 201 }),
+      );
+
+    const plan = makePlan({
+      actions: [
+        {
+          type: 'scaffold-workflow',
+          target: 'ghcr',
+          repo: 'my-tool',
+          defaultBranch: 'release/v1.0',
+          details: 'No GHCR',
+          risk: 'medium',
+        },
+      ],
+      summary: { publish: 0, update: 0, scaffold: 1, prune: 0, skip: 0 },
+    });
+
+    const result = await apply(plan, config);
+    expect(result.results[0].success).toBe(true);
+    expect(fetchGitHub).toHaveBeenCalledWith('/repos/test-org/my-tool/git/ref/heads/release/v1.0');
+  });
+
+  it.each([
+    ['../../repos/victim-org/victim-repo/git/ref/heads/main'],
+    ['main/../../issues'],
+    ['/main'],
+    ['./main'],
+    ['main?foo=bar'],
+    ['main#frag'],
+    ['main%2f..%2fother'],
+    ['main branch'],
+    ['main\r\nX-Injected: 1'],
+    [123 as unknown as string],
+  ])('[eeb09f5b] refuses traversal or invalid defaultBranch %p without calling GitHub API', async (badBranch) => {
+    const plan = makePlan({
+      actions: [
+        {
+          type: 'scaffold-workflow',
+          target: 'ghcr',
+          repo: 'my-tool',
+          defaultBranch: badBranch,
+          details: 'No GHCR',
+          risk: 'medium',
+        },
+      ],
+      summary: { publish: 0, update: 0, scaffold: 1, prune: 0, skip: 0 },
+    });
+
+    const result = await apply(plan, config);
+    expect(fetchGitHub).not.toHaveBeenCalled();
+    expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled();
+    expect(result.summary.failed).toBe(1);
+    expect(result.results[0].success).toBe(false);
+    expect(result.results[0].error).toMatch(/defaultBranch/);
+  });
+
+  it('[eeb09f5b] refuses a traversal default_branch returned by GET /repos/{org}/{repo}', async () => {
+    vi.mocked(fetchGitHub).mockResolvedValueOnce({ default_branch: '../../evil' });
+
+    const plan = makePlan({
+      actions: [
+        {
+          type: 'scaffold-workflow',
+          target: 'ghcr',
+          repo: 'my-tool',
+          details: 'No GHCR',
+          risk: 'medium',
+        },
+      ],
+      summary: { publish: 0, update: 0, scaffold: 1, prune: 0, skip: 0 },
+    });
+
+    const result = await apply(plan, config);
+    expect(fetchGitHub).toHaveBeenCalledTimes(1);
+    expect(fetchGitHub).toHaveBeenCalledWith('/repos/test-org/my-tool');
+    expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled();
+    expect(result.summary.failed).toBe(1);
+    expect(result.results[0].success).toBe(false);
+    expect(result.results[0].error).toMatch(/defaultBranch/);
+  });
+
   it('tolerates 422 on branch creation (branch already exists)', async () => {
     vi.mocked(fetchGitHub)
       .mockResolvedValueOnce({ default_branch: 'main' })

@@ -1,18 +1,18 @@
 # registry-sync: how it works
 
-Mapped at 2026-12-29 from commit 6df5193 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 314075e by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.
 
-## What changed since 2026-12-29 (33cd1d7)
+## What changed since 2026-12-29 (6df5193)
 
-- In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.
-- In src/audit.ts, `audit` lost a step, `listGhcrPackages`.
-- In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.
-- And 7 more changes to the order of work.
-- 8 files changed content, across 2 parts.
+- In src/audit.ts, `audit` gained a step, `getNpmPackageInfo`, before `compareSemver`.
+- In src/audit.ts, `audit` gained a step, `compareSemver`, before `probeReposBatch`.
+- In src/audit.ts, `audit` gained a step, `probeReposBatch`, before `readPackageJson`.
+- And 15 more changes to the order of work.
+- 23 files changed content, across 4 parts.
 
 ## What comes in
 
@@ -39,10 +39,18 @@ Mapped at 2026-12-29 from commit 6df5193 by Atlas 1.28.0.
       10. `formatPlanMarkdown`
       11. `formatPlanTable`
       12. `loadConfig`, and 6 more
-   2. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo` and `compareSemver`.
-   3. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo` and `compareSemver`.
-   4. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages`, `readPackageJson`, `hasDockerfile`, `getNpmPackageInfo` and `compareSemver`.
-   5. **`apply`** runs, in order: `pLimit`, `getGitHubToken`, `validateRepoName`, `githubWrite`, `getGitHubToken`, `validateRepoName` and `githubWrite`.
+   2. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages` and `github.ts` (3 steps).
+   3. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages` and `github.ts` (3 steps).
+   4. **`audit`** runs, in order: `listOrgRepos`, `pLimit`, `listGhcrPackages` and `github.ts` (3 steps).
+   5. **`apply`** runs, in order:
+      1. `pLimit`
+      2. `getGitHubToken`
+      3. `validateRepoName`
+      4. `githubWrite`
+      5. `getGitHubToken`
+      6. `validateRepoName`
+      7. `validateBranchName`
+      8. `githubWrite`
 2. It runs gh.
 3. It uploads coverage to Codecov.
 
@@ -69,9 +77,11 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-No two source files changed together often enough to name.
+- **src/cli.ts** and **test/cli-commands.test.ts** changed together in 4 of 6 commits, and the test part imports the src part.
 
-Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
+Confidence is low: fewer than 25 source files reach 10 revisions in the window.
+
+Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -103,9 +113,9 @@ Beside the path, src/cli.ts also calls src/audit.ts, src/format/json.ts, src/for
 
 ## What this map cannot see
 
-- 4 writes and 3 reads go to a path their caller passes, not to this repository.
+- 5 writes and 5 reads go to a path their caller passes, not to this repository.
 - 2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.
 - 1 read goes to the directory the command is run in (registry-sync.config.json) or a path its caller passes, not to this repository.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

@@ -9,6 +9,7 @@ import {
   fetchNpm,
   resetCooldowns,
   parseRetryAfterMs,
+  MAX_RETRY_AFTER_MS,
 } from '../src/fetch.js';
 
 vi.mock('../src/auth.js', () => ({ getGitHubToken: () => 'test-token' }));
@@ -465,10 +466,93 @@ describe('parseRetryAfterMs', () => {
     expect(parseRetryAfterMs('   ')).toBe(0);
     expect(parseRetryAfterMs('0')).toBe(0);
     expect(parseRetryAfterMs('-5')).toBe(0);
+    expect(parseRetryAfterMs('NaN')).toBe(0);
+    expect(parseRetryAfterMs('Infinity')).toBe(0);
     expect(parseRetryAfterMs('not-a-date')).toBe(0);
     expect(parseRetryAfterMs('5abc')).toBe(0);
     const past = new Date(Date.now() - 5000).toUTCString();
     expect(parseRetryAfterMs(past)).toBe(0);
+  });
+
+  it('[14029ca9] clamps unbounded numeric and far-future HTTP-date values to MAX_RETRY_AFTER_MS', () => {
+    expect(parseRetryAfterMs('999999999')).toBe(MAX_RETRY_AFTER_MS);
+    expect(parseRetryAfterMs('2147483648')).toBe(MAX_RETRY_AFTER_MS);
+    expect(parseRetryAfterMs('9'.repeat(400))).toBe(MAX_RETRY_AFTER_MS);
+    expect(parseRetryAfterMs('Wed, 01 Jan 2099 00:00:00 GMT')).toBe(MAX_RETRY_AFTER_MS);
+  });
+});
+
+describe('[14029ca9] bounded Retry-After cooldown & retry limits', () => {
+  it('clamps oversized 429 Retry-After on fetchGitHub without timer overflow or spin', async () => {
+    const callTimes: number[] = [];
+    mockFetch
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('', { status: 429, headers: { 'retry-after': '9999999999' } });
+      })
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+    const t0 = Date.now();
+    const p = fetchGitHub('/clamped-429');
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    await vi.advanceTimersByTimeAsync(MAX_RETRY_AFTER_MS - 1);
+    expect(callTimes).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await p).toEqual({ ok: true });
+    expect(callTimes).toHaveLength(2);
+    expect(callTimes[1] - t0).toBe(MAX_RETRY_AFTER_MS);
+  });
+
+  it('clamps far-future HTTP-date Retry-After on 403 secondary rate limit and bounds retries', async () => {
+    const farFuture = 'Wed, 01 Jan 2099 00:00:00 GMT';
+    mockFetch
+      .mockResolvedValueOnce(new Response('', { status: 403, headers: { 'retry-after': farFuture } }))
+      .mockResolvedValueOnce(new Response('', { status: 403, headers: { 'retry-after': farFuture } }))
+      .mockResolvedValueOnce(new Response('', { status: 403, headers: { 'retry-after': farFuture } }))
+      .mockResolvedValueOnce(new Response('', { status: 403, headers: { 'retry-after': farFuture } }));
+
+    const t0 = Date.now();
+    await expect(flush(fetchGitHub('/clamped-date'))).rejects.toMatchObject({ code: 'GITHUB_API' });
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+    expect(Date.now() - t0).toBe(3 * MAX_RETRY_AFTER_MS);
+  });
+
+  it('clamps oversized 429 Retry-After on fetchNpm', async () => {
+    const callTimes: number[] = [];
+    mockFetch
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response('', { status: 429, headers: { 'retry-after': '9999999999' } });
+      })
+      .mockImplementationOnce(async () => {
+        callTimes.push(Date.now());
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      });
+
+    const t0 = Date.now();
+    const result = await flush(fetchNpm('https://registry.npmjs.org/clamped'));
+    expect(result).toEqual({ ok: true });
+    expect(callTimes).toHaveLength(2);
+    expect(callTimes[1] - t0).toBe(MAX_RETRY_AFTER_MS);
+  });
+
+  it('clamps oversized 503 Retry-After on githubWrite cooldown', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response(null, { status: 503, headers: { 'retry-after': '9999999999' } }))
+      .mockResolvedValueOnce(new Response(null, { status: 201 }));
+
+    const t0 = Date.now();
+    expect((await githubWrite('https://example.org/issues', { method: 'POST' })).status).toBe(503);
+    const next = await flush(githubWrite('https://example.org/issues', { method: 'POST' }));
+    expect(next.status).toBe(201);
+    expect(Date.now() - t0).toBe(MAX_RETRY_AFTER_MS);
   });
 });
 

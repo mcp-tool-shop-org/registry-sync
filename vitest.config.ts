@@ -8,10 +8,10 @@ export default defineConfig({
       exclude: ['src/types.ts', 'src/index.ts'],
       thresholds: {
         // Global floor — CI fails if overall coverage drops below these
-        lines: 99,
-        branches: 95.05,
-        functions: 99.31,
-        statements: 98.62,
+        lines: 99.09,
+        branches: 95.66,
+        functions: 100,
+        statements: 98.66,
         // autoUpdate ratchets these numbers up when coverage improves
         autoUpdate: true,
       },
