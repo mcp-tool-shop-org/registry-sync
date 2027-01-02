@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { listOrgRepos, readFileContent, readPackageJson, hasDockerfile } from '../../src/providers/github.js';
-import { fetchGitHub, fetchGitHubPaginated, headGitHub } from '../../src/fetch.js';
+import { listOrgRepos, readFileContent, readPackageJson, hasDockerfile, probeReposBatch } from '../../src/providers/github.js';
+import { fetchGitHub, fetchGitHubGraphQL, fetchGitHubPaginated, headGitHub } from '../../src/fetch.js';
+import { SyncError } from '../../src/errors.js';
 
 vi.mock('../../src/fetch.js');
 
@@ -117,5 +118,103 @@ describe('hasDockerfile', () => {
     expect(await hasDockerfile('org', 'repo')).toBe(false);
     expect(headGitHub).toHaveBeenCalledWith('/repos/org/repo/contents/Dockerfile');
     expect(fetchGitHub).not.toHaveBeenCalled();
+  });
+});
+
+describe('probeReposBatch', () => {
+  it('batches package.json and Dockerfile lookups into a single GraphQL request', async () => {
+    vi.mocked(fetchGitHubGraphQL).mockResolvedValue({
+      r0: {
+        packageJson: { text: JSON.stringify({ name: '@org/a', version: '1.2.3' }) },
+        dockerfile: null,
+      },
+      r1: {
+        packageJson: { text: 'not-json' },
+        dockerfile: { __typename: 'Blob' },
+      },
+    });
+
+    const result = await probeReposBatch(
+      [
+        { owner: 'org', name: 'a' },
+        { owner: 'org', name: 'b' },
+      ],
+      { needPackageJson: true, needDockerfile: true },
+    );
+
+    expect(fetchGitHubGraphQL).toHaveBeenCalledTimes(1);
+    const query = vi.mocked(fetchGitHubGraphQL).mock.calls[0][0];
+    expect(query).toContain('HEAD:package.json');
+    expect(query).toContain('HEAD:Dockerfile');
+    expect(result?.get('org/a')).toEqual({
+      packageJson: { name: '@org/a', version: '1.2.3' },
+      hasDockerfile: false,
+    });
+    expect(result?.get('org/b')).toEqual({
+      packageJson: null,
+      hasDockerfile: true,
+    });
+  });
+
+  it('omits disabled probes from the GraphQL query and short-circuits when both disabled', async () => {
+    const empty = await probeReposBatch([{ owner: 'org', name: 'a' }], {
+      needPackageJson: false,
+      needDockerfile: false,
+    });
+    expect(fetchGitHubGraphQL).not.toHaveBeenCalled();
+    expect(empty?.get('org/a')).toEqual({ packageJson: null, hasDockerfile: false });
+
+    vi.mocked(fetchGitHubGraphQL).mockResolvedValue({
+      r0: { dockerfile: { __typename: 'Blob' } },
+    });
+    const ghcrOnly = await probeReposBatch([{ owner: 'org', name: 'a' }], {
+      needPackageJson: false,
+      needDockerfile: true,
+    });
+    expect(vi.mocked(fetchGitHubGraphQL).mock.calls[0][0]).not.toContain('HEAD:package.json');
+    expect(vi.mocked(fetchGitHubGraphQL).mock.calls[0][0]).toContain('HEAD:Dockerfile');
+    expect(ghcrOnly?.get('org/a')).toEqual({ packageJson: null, hasDockerfile: true });
+
+    vi.mocked(fetchGitHubGraphQL).mockResolvedValueOnce({
+      r0: { packageJson: { text: JSON.stringify({ name: '@org/a', version: '1.0.0' }) } },
+    });
+    const npmOnly = await probeReposBatch([{ owner: 'org', name: 'a' }], {
+      needPackageJson: true,
+      needDockerfile: false,
+    });
+    expect(npmOnly?.get('org/a')).toEqual({
+      packageJson: { name: '@org/a', version: '1.0.0' },
+      hasDockerfile: false,
+    });
+  });
+
+  it('returns null on non-rate-limit GraphQL errors and rethrows GITHUB_RATE_LIMIT', async () => {
+    vi.mocked(fetchGitHubGraphQL).mockRejectedValueOnce(
+      new SyncError('GITHUB_API', 'GraphQL unavailable', 'retry'),
+    );
+    expect(
+      await probeReposBatch([{ owner: 'org', name: 'a' }], {
+        needPackageJson: true,
+        needDockerfile: false,
+      }),
+    ).toBeNull();
+
+    vi.mocked(fetchGitHubGraphQL).mockResolvedValueOnce(null);
+    expect(
+      await probeReposBatch([{ owner: 'org', name: 'a' }], {
+        needPackageJson: true,
+        needDockerfile: false,
+      }),
+    ).toBeNull();
+
+    vi.mocked(fetchGitHubGraphQL).mockRejectedValueOnce(
+      new SyncError('GITHUB_RATE_LIMIT', 'rate limit exceeded', 'wait'),
+    );
+    await expect(
+      probeReposBatch([{ owner: 'org', name: 'a' }], {
+        needPackageJson: true,
+        needDockerfile: false,
+      }),
+    ).rejects.toThrow('rate limit exceeded');
   });
 });

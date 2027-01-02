@@ -11,7 +11,7 @@ import { formatAuditJson, formatPlanJson, formatApplyJson } from './format/json.
 import { formatAuditMarkdown, formatPlanMarkdown } from './format/markdown.js';
 import { formatDiffTable, formatDiffJson, formatDiffMarkdown } from './format/diff.js';
 import { diff } from './diff.js';
-import type { OutputFormat, RegistryTarget, AuditResult } from './types.js';
+import type { OutputFormat, RegistryTarget, AuditResult, SyncConfig } from './types.js';
 
 // --- ANSI helpers ---
 
@@ -118,6 +118,32 @@ export function parseArgs(argv: string[]): ParsedArgs {
 
 // --- Helpers ---
 
+export function scopeConfigTargets(
+  config: SyncConfig,
+  target?: RegistryTarget | 'all',
+): SyncConfig {
+  if (!target || target === 'all') return config;
+  if (target === 'npmjs' || target === 'github-npm') {
+    return {
+      ...config,
+      targets: {
+        npm: { ...config.targets.npm },
+        ghcr: { enabled: false },
+      },
+    };
+  }
+  if (target === 'ghcr') {
+    return {
+      ...config,
+      targets: {
+        npm: { enabled: false },
+        ghcr: { ...config.targets.ghcr },
+      },
+    };
+  }
+  return config;
+}
+
 export function loadAuditFromFile(filePath: string): AuditResult {
   try {
     const raw = readFileSync(filePath, 'utf-8');
@@ -166,7 +192,7 @@ export function loadAuditFromFile(filePath: string): AuditResult {
 // --- Commands ---
 
 async function runAudit(args: ParsedArgs): Promise<void> {
-  const config = loadConfig();
+  const config = scopeConfigTargets(loadConfig(), args.target);
   if (args.org) config.org = args.org;
 
   const result = await audit(config, (p) => {
@@ -198,7 +224,7 @@ async function runAudit(args: ParsedArgs): Promise<void> {
 }
 
 async function runPlan(args: ParsedArgs): Promise<void> {
-  const config = loadConfig();
+  const config = scopeConfigTargets(loadConfig(), args.target);
   if (args.org) config.org = args.org;
 
   let auditResult: AuditResult;
@@ -251,7 +277,7 @@ async function runApply(args: ParsedArgs): Promise<void> {
     return;
   }
 
-  const config = loadConfig();
+  const config = scopeConfigTargets(loadConfig(), args.target);
   if (args.org) config.org = args.org;
 
   let auditResult: AuditResult;

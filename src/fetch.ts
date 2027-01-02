@@ -92,8 +92,9 @@ function resolveGitHubUrl(path: string): string {
 
 async function githubRequest(
   url: string,
-  method: 'GET' | 'HEAD',
+  method: 'GET' | 'HEAD' | 'POST',
   allowNotFound: boolean,
+  body?: string,
 ): Promise<Response | null> {
   let lastError: SyncError | undefined;
 
@@ -101,15 +102,21 @@ async function githubRequest(
     await waitForCooldown('github');
     const token = getGitHubToken();
 
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+
     let res: Response;
     try {
       res = await fetch(url, {
         method,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-        },
+        headers,
+        body,
       });
     } catch (err) {
       lastError = wrapError(err, 'GITHUB_API', 'Network error calling GitHub API');
@@ -188,6 +195,18 @@ export async function fetchGitHub<T>(path: string): Promise<T | null> {
 export async function headGitHub(path: string): Promise<boolean> {
   const res = await githubRequest(resolveGitHubUrl(path), 'HEAD', true);
   return res !== null;
+}
+
+/** Execute a GitHub GraphQL read query with the shared retry and cooldown policy. */
+export async function fetchGitHubGraphQL<T>(
+  query: string,
+  variables?: Record<string, unknown>,
+): Promise<T | null> {
+  const payload = variables ? JSON.stringify({ query, variables }) : JSON.stringify({ query });
+  const res = await githubRequest('https://api.github.com/graphql', 'POST', false, payload);
+  const json = (await res!.json()) as { data?: T; errors?: Array<{ message?: string }> };
+  if (!json || typeof json !== 'object' || !json.data) return null;
+  return json.data;
 }
 
 /** Paginated GitHub API fetch — follows Link: <next> headers. */

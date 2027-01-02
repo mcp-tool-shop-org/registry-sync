@@ -198,13 +198,28 @@ describe('site accessibility & theme regression guards', () => {
     expect(globalCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 
-  it('overrides Starlight Search component to sync aria-label with visible text', () => {
+  it('overrides Starlight Search component to sync aria-label and announce result counts', () => {
     expect(searchAstro).toContain("import DefaultSearch from '@astrojs/starlight/components/Search.astro'");
     expect(searchAstro).toContain('<DefaultSearch />');
     expect(searchAstro).toContain("site-search button[data-open-modal]");
     expect(searchAstro).toContain("setAttribute('aria-label', text)");
+    expect(searchAstro).toContain('.pagefind-ui__message');
+    expect(searchAstro).toContain("setAttribute('role', 'status')");
+    expect(searchAstro).toContain("setAttribute('aria-live', 'polite')");
+    expect(searchAstro).toContain('MutationObserver');
+    expect(searchAstro).toContain('data-search-live');
     expect(searchAstro).toContain("document.addEventListener('astro:after-swap'");
     expect(astroConfig).toMatch(/components\s*:\s*\{[^}]*Search\s*:\s*['"]\.\/src\/components\/Search\.astro['"]/s);
+  });
+
+  it('wraps Starlight markdown tables in keyboard-focusable horizontal scroll regions', () => {
+    expect(astroConfig).toContain('accessibleTablesIntegration');
+    expect(astroConfig).toContain('sl-table-scroll');
+    expect(astroConfig).toContain('tabindex="0"');
+    expect(astroConfig).toContain('role="region"');
+    expect(starlightCss).toContain('.sl-markdown-content .sl-table-scroll');
+    expect(starlightCss).toContain('overflow-x: auto');
+    expect(starlightCss).toContain('.sl-markdown-content .sl-table-scroll:focus-visible');
   });
 
   it('targets @mcptoolshop/site-theme ^2.4.1 with clean dependency overrides', () => {

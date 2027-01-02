@@ -310,6 +310,32 @@ describe('main: plan', () => {
     expect(vi.mocked(audit).mock.calls[0][2]).toEqual({ includeArchived: true });
   });
 
+  it('[1bd8f9ae] narrows audit config targets when --target is passed to audit, plan, or apply', async () => {
+    auditReturns();
+    await runCli(['plan', '--target', 'npmjs']);
+    expect(vi.mocked(audit).mock.calls[0][0].targets).toEqual({
+      npm: { enabled: true },
+      ghcr: { enabled: false },
+    });
+
+    vi.mocked(audit).mockReset();
+    auditReturns();
+    await runCli(['audit', '--target', 'ghcr']);
+    expect(vi.mocked(audit).mock.calls[0][0].targets).toEqual({
+      npm: { enabled: false },
+      ghcr: { enabled: true },
+    });
+
+    vi.mocked(audit).mockReset();
+    auditReturns();
+    issuesApi();
+    await runCli(['apply', '--confirm', '--target', 'npmjs']);
+    expect(vi.mocked(audit).mock.calls[0][0].targets).toEqual({
+      npm: { enabled: true },
+      ghcr: { enabled: false },
+    });
+  });
+
   it('shows where each prune issue will go', async () => {
     const from = writeJson('audit.json', makeAudit({ orphans: [{ registry: 'ghcr', packageName: 'old-image' }] }));
     const run = await runCli(['plan', '--from', from]);
