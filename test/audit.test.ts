@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { audit } from '../src/audit.js';
-import { listOrgRepos, readPackageJson, hasDockerfile } from '../src/providers/github.js';
+import { listOrgRepos, probeReposBatch, readPackageJson, hasDockerfile } from '../src/providers/github.js';
 import { getNpmPackageInfo } from '../src/providers/npm.js';
 import { listGhcrPackages } from '../src/providers/ghcr.js';
 import type { SyncConfig, RepoInfo, NpmPackageInfo, ContainerPackage } from '../src/types.js';
@@ -235,13 +235,23 @@ describe('audit', () => {
 
   it('adds GHCR "missing" for repos with Dockerfile but no container', async () => {
     setupMocks({
-      repos: [makeRepo('docker-tool')],
-      dockerfiles: { 'docker-tool': true },
+      repos: [makeRepo('docker-tool'), makeRepo('published-docker')],
+      dockerfiles: { 'docker-tool': true, 'published-docker': true },
+      containers: [{
+        name: 'published-docker', packageType: 'container',
+        createdAt: '2026-01-01', updatedAt: '2026-01-15', visibility: 'public',
+      }],
     });
     const result = await audit(config);
-    const ghcr = result.rows[0].presence.find(p => p.registry === 'ghcr');
-    expect(ghcr?.drift).toBe('missing');
-    expect(ghcr?.published).toBe(false);
+    const missingRow = result.rows.find((r) => r.repo.name === 'docker-tool');
+    const ghcrMissing = missingRow?.presence.find((p) => p.registry === 'ghcr');
+    expect(ghcrMissing?.drift).toBe('missing');
+    expect(ghcrMissing?.published).toBe(false);
+
+    const publishedRow = result.rows.find((r) => r.repo.name === 'published-docker');
+    const ghcrEntries = publishedRow?.presence.filter((p) => p.registry === 'ghcr') ?? [];
+    expect(ghcrEntries).toHaveLength(1);
+    expect(ghcrEntries[0].drift).toBe('current');
   });
 
   it('does NOT add GHCR missing for repos without Dockerfile', async () => {
@@ -337,5 +347,80 @@ describe('audit', () => {
 
     await audit(config, undefined, { concurrency: 1 });
     expect(maxActive).toBe(1);
+  });
+
+  it('[a84d6959] uses batched GraphQL probeReposBatch instead of per-repo REST probes when available', async () => {
+    setupMocks({
+      repos: [makeRepo('pkg-a'), makeRepo('docker-b')],
+      npmInfos: {
+        '@test/pkg-a': { name: '@test/pkg-a', latestVersion: '1.0.0', lastPublished: '2026-01-01' },
+      },
+    });
+    vi.mocked(probeReposBatch).mockResolvedValue(
+      new Map([
+        ['test-org/pkg-a', { packageJson: { name: '@test/pkg-a', version: '2.0.0' }, hasDockerfile: false }],
+        ['test-org/docker-b', { packageJson: null, hasDockerfile: true }],
+      ]),
+    );
+
+    const result = await audit(config);
+    expect(probeReposBatch).toHaveBeenCalledTimes(1);
+    expect(probeReposBatch).toHaveBeenCalledWith(
+      [
+        { owner: 'test-org', name: 'pkg-a' },
+        { owner: 'test-org', name: 'docker-b' },
+      ],
+      { needPackageJson: true, needDockerfile: true },
+    );
+    expect(readPackageJson).not.toHaveBeenCalled();
+    expect(hasDockerfile).not.toHaveBeenCalled();
+
+    const pkgRow = result.rows.find((r) => r.repo.name === 'pkg-a');
+    expect(pkgRow?.repo.hasPackageJson).toBe(true);
+    expect(pkgRow?.presence.find((p) => p.registry === 'npmjs')?.drift).toBe('behind');
+
+    const dockerRow = result.rows.find((r) => r.repo.name === 'docker-b');
+    expect(dockerRow?.repo.hasDockerfile).toBe(true);
+    expect(dockerRow?.presence.find((p) => p.registry === 'ghcr')?.drift).toBe('missing');
+  });
+
+  it('[1bd8f9ae] skips package.json probes when npm is disabled and skips Dockerfile probes when ghcr is disabled', async () => {
+    setupMocks({
+      repos: [makeRepo('tool')],
+      packageJsons: { tool: { name: '@test/tool', version: '1.0.0' } },
+      dockerfiles: { tool: true },
+    });
+
+    await audit({ ...config, targets: { npm: { enabled: true }, ghcr: { enabled: false } } });
+    expect(probeReposBatch).toHaveBeenCalledWith(
+      [{ owner: 'test-org', name: 'tool' }],
+      { needPackageJson: true, needDockerfile: false },
+    );
+    expect(readPackageJson).toHaveBeenCalledTimes(1);
+    expect(hasDockerfile).not.toHaveBeenCalled();
+    expect(listGhcrPackages).not.toHaveBeenCalled();
+
+    vi.clearAllMocks();
+    setupMocks({
+      repos: [makeRepo('tool')],
+      packageJsons: { tool: { name: '@test/tool', version: '1.0.0' } },
+      dockerfiles: { tool: true },
+    });
+
+    await audit({ ...config, targets: { npm: { enabled: false }, ghcr: { enabled: true } } });
+    expect(probeReposBatch).toHaveBeenCalledWith(
+      [{ owner: 'test-org', name: 'tool' }],
+      { needPackageJson: false, needDockerfile: true },
+    );
+    expect(readPackageJson).not.toHaveBeenCalled();
+    expect(hasDockerfile).toHaveBeenCalledTimes(1);
+    expect(getNpmPackageInfo).not.toHaveBeenCalled();
+
+    vi.clearAllMocks();
+    setupMocks({ repos: [makeRepo('tool')] });
+    await audit({ ...config, targets: { npm: { enabled: false }, ghcr: { enabled: false } } });
+    expect(probeReposBatch).not.toHaveBeenCalled();
+    expect(readPackageJson).not.toHaveBeenCalled();
+    expect(hasDockerfile).not.toHaveBeenCalled();
   });
 });

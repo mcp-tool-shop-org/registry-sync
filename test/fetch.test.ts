@@ -3,6 +3,7 @@ import {
   pLimit,
   githubWrite,
   fetchGitHub,
+  fetchGitHubGraphQL,
   headGitHub,
   fetchGitHubPaginated,
   fetchNpm,
@@ -701,5 +702,30 @@ describe('headGitHub', () => {
     const exists = await flush(headGitHub('/repos/org/repo/contents/Dockerfile'));
     expect(exists).toBe(true);
     expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// fetchGitHubGraphQL
+// ---------------------------------------------------------------------------
+
+describe('fetchGitHubGraphQL', () => {
+  it('posts GraphQL query with JSON content-type and returns data', async () => {
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: { r0: { dockerfile: { __typename: 'Blob' } } } }), { status: 200 }),
+    );
+    const data = await flush(fetchGitHubGraphQL<{ r0: unknown }>('query { r0: viewer { login } }', { n: 1 }));
+    expect(data).toEqual({ r0: { dockerfile: { __typename: 'Blob' } } });
+    expect(mockFetch.mock.calls[0][0]).toBe('https://api.github.com/graphql');
+    expect(mockFetch.mock.calls[0][1].method).toBe('POST');
+    expect(mockFetch.mock.calls[0][1].headers['Content-Type']).toBe('application/json');
+  });
+
+  it('returns null when response JSON lacks data', async () => {
+    mockFetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ errors: [{ message: 'bad query' }] }), { status: 200 }),
+    );
+    const data = await flush(fetchGitHubGraphQL('query { bad }'));
+    expect(data).toBeNull();
   });
 });
