@@ -4,13 +4,17 @@ import { getGitHubToken } from './auth.js';
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 const MAX_RETRIES = 3;
 const BASE_DELAY = 1000;
+/** Upper bound for any Retry-After or cooldown delay (60s; well below 32-bit Node.js timer max). */
+export const MAX_RETRY_AFTER_MS = 60_000;
+const MAX_COOLDOWN_WAITS = 8;
 
 // --- Per-source reactive cooldown gate ---
 
 const pausedUntil = new Map<string, number>();
 
 function sleep(ms: number): Promise<void> {
-  return new Promise<void>((r) => setTimeout(r, ms));
+  const safeMs = Number.isFinite(ms) && ms > 0 ? Math.min(ms, MAX_RETRY_AFTER_MS) : 0;
+  return new Promise<void>((r) => setTimeout(r, safeMs));
 }
 
 /** Clear all per-source cooldown windows (useful for unit-test isolation). */
@@ -19,8 +23,9 @@ export function resetCooldowns(): void {
 }
 
 /**
- * Parse a Retry-After header value (delta-seconds or HTTP-date) into milliseconds.
- * Returns 0 for missing, invalid, or past values.
+ * Parse a Retry-After header value (delta-seconds or HTTP-date) into milliseconds,
+ * clamped to `[0, MAX_RETRY_AFTER_MS]`.
+ * Returns 0 for missing, invalid, negative, or past values.
  */
 export function parseRetryAfterMs(header: string | null): number {
   if (!header) return 0;
@@ -29,16 +34,22 @@ export function parseRetryAfterMs(header: string | null): number {
 
   if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
     const seconds = Number(trimmed);
-    return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0;
+    if (seconds <= 0) return 0;
+    if (!Number.isFinite(seconds)) return MAX_RETRY_AFTER_MS;
+    return Math.min(seconds * 1000, MAX_RETRY_AFTER_MS);
   }
 
   const parsedDate = Date.parse(trimmed);
-  if (Number.isNaN(parsedDate)) return 0;
-  return Math.max(0, parsedDate - Date.now());
+  if (!Number.isFinite(parsedDate)) return 0;
+  const delta = parsedDate - Date.now();
+  if (delta <= 0) return 0;
+  return Math.min(delta, MAX_RETRY_AFTER_MS);
 }
 
 function triggerCooldown(source: string, waitMs: number): void {
-  const until = Date.now() + waitMs;
+  if (!Number.isFinite(waitMs) || waitMs <= 0) return;
+  const clampedWait = Math.min(waitMs, MAX_RETRY_AFTER_MS);
+  const until = Date.now() + clampedWait;
   const existing = pausedUntil.get(source) ?? 0;
   if (until > existing) {
     pausedUntil.set(source, until);
@@ -46,10 +57,10 @@ function triggerCooldown(source: string, waitMs: number): void {
 }
 
 async function waitForCooldown(source: string): Promise<void> {
-  while (true) {
+  for (let i = 0; i < MAX_COOLDOWN_WAITS; i++) {
     const remaining = (pausedUntil.get(source) ?? 0) - Date.now();
     if (remaining <= 0) return;
-    await sleep(remaining);
+    await sleep(Math.min(remaining, MAX_RETRY_AFTER_MS));
   }
 }
 

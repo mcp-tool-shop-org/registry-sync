@@ -30,57 +30,74 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 8,
+      "changed": 23,
       "moved": 0,
-      "parts": 2,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "sequence",
-        "sentence": "In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.",
+        "sentence": "In src/audit.ts, `audit` gained a step, `getNpmPackageInfo`, before `compareSemver`.",
         "subjects": [
           "src/audit.ts"
         ]
       },
       {
         "kind": "sequence",
-        "sentence": "In src/audit.ts, `audit` lost a step, `listGhcrPackages`.",
+        "sentence": "In src/audit.ts, `audit` gained a step, `compareSemver`, before `probeReposBatch`.",
         "subjects": [
           "src/audit.ts"
         ]
       },
       {
         "kind": "sequence",
-        "sentence": "In src/audit.ts, `audit` gained a step, `listGhcrPackages`, before `readPackageJson`.",
+        "sentence": "In src/audit.ts, `audit` gained a step, `probeReposBatch`, before `readPackageJson`.",
         "subjects": [
           "src/audit.ts"
         ]
       },
       {
         "kind": "sequence",
-        "sentence": "And 7 more changes to the order of work.",
+        "sentence": "And 15 more changes to the order of work.",
         "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "8 files changed content, across 2 parts.",
+        "sentence": "23 files changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "33cd1d7f2ec071dfb600ea977f1c0f54152e98c1",
-      "generatedAt": "2026-12-29T18:26:31.691Z"
+      "commit": "6df519397d8524f2899fd3175910e6910d84f9f4",
+      "generatedAt": "2026-12-29T22:31:56.919Z"
     },
     "unchanged": false
   },
-  "changesTogether": [],
+  "changesTogether": [
+    {
+      "a": "src/cli.ts",
+      "b": "test/cli-commands.test.ts",
+      "either": 6,
+      "partLabels": [
+        "src",
+        "test"
+      ],
+      "parts": [
+        "src",
+        "test"
+      ],
+      "relation": "b-imports-a",
+      "shared": 4
+    }
+  ],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "6df519397d8524f2899fd3175910e6910d84f9f4",
+  "commit": "314075e67b0d7bbec528c6682fc2cd2e234311d0",
   "defaultBranch": "main",
   "derived": "7 parts, mostly TypeScript (42 files), Astro (2), CSS (2) and JavaScript (2). Work enters through 6 doors; CI and Publish each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-sync. People import @mcptoolshop/registry-sync.",
   "doors": [
@@ -291,12 +308,12 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T22:31:56.919Z",
+  "generatedAt": "2027-01-02T05:01:04.425Z",
   "limits": [
-    "4 writes and 3 reads go to a path their caller passes, not to this repository.",
+    "5 writes and 5 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package.json and registry-sync.config.json), not to this repository.",
     "1 read goes to the directory the command is run in (registry-sync.config.json) or a path its caller passes, not to this repository.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -342,28 +359,11 @@
               "phrase": "`listGhcrPackages`"
             },
             {
-              "name": "readPackageJson",
+              "count": 3,
+              "name": null,
               "part": "src",
               "partLabel": "src",
-              "phrase": "`readPackageJson`"
-            },
-            {
-              "name": "hasDockerfile",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`hasDockerfile`"
-            },
-            {
-              "name": "getNpmPackageInfo",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`getNpmPackageInfo`"
-            },
-            {
-              "name": "compareSemver",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`compareSemver`"
+              "phrase": "`github.ts`"
             }
           ]
         },
@@ -393,28 +393,11 @@
               "phrase": "`listGhcrPackages`"
             },
             {
-              "name": "readPackageJson",
+              "count": 3,
+              "name": null,
               "part": "src",
               "partLabel": "src",
-              "phrase": "`readPackageJson`"
-            },
-            {
-              "name": "hasDockerfile",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`hasDockerfile`"
-            },
-            {
-              "name": "getNpmPackageInfo",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`getNpmPackageInfo`"
-            },
-            {
-              "name": "compareSemver",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`compareSemver`"
+              "phrase": "`github.ts`"
             }
           ]
         },
@@ -444,28 +427,11 @@
               "phrase": "`listGhcrPackages`"
             },
             {
-              "name": "readPackageJson",
+              "count": 3,
+              "name": null,
               "part": "src",
               "partLabel": "src",
-              "phrase": "`readPackageJson`"
-            },
-            {
-              "name": "hasDockerfile",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`hasDockerfile`"
-            },
-            {
-              "name": "getNpmPackageInfo",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`getNpmPackageInfo`"
-            },
-            {
-              "name": "compareSemver",
-              "part": "src",
-              "partLabel": "src",
-              "phrase": "`compareSemver`"
+              "phrase": "`github.ts`"
             }
           ]
         },
@@ -511,6 +477,12 @@
               "part": "src",
               "partLabel": "src",
               "phrase": "`validateRepoName`"
+            },
+            {
+              "name": "validateBranchName",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`validateBranchName`"
             },
             {
               "name": "githubWrite",

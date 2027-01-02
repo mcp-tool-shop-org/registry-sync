@@ -11,6 +11,62 @@ export const DEFAULT_PRUNE_REPO = '.github';
 /** GitHub's repository-name rule: ASCII letters, digits, `.`, `_`, `-`. */
 const REPO_NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 
+/** Characters forbidden in Git branch ref names or unsafe in GitHub API URLs. */
+const UNSAFE_BRANCH_CHARS = /[\s?#%\\~^:*]/;
+
+function hasControlChar(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/**
+ * Validates that `value` is a safe Git branch name for GitHub API ref paths.
+ * Rejects empty strings, leading/trailing/empty slashes, dot segments (`.` / `..`),
+ * `..` sequences, whitespace, ASCII control characters, URL/percent-encoding
+ * metacharacters (`?`, `#`, `%`), and git-forbidden ref characters.
+ */
+export function validateBranchName(value: unknown, field = 'defaultBranch'): string {
+  if (
+    typeof value !== 'string' ||
+    value.length === 0 ||
+    value.startsWith('/') ||
+    value.endsWith('/') ||
+    value.includes('..') ||
+    value.includes('[') ||
+    value.includes('@{') ||
+    hasControlChar(value) ||
+    UNSAFE_BRANCH_CHARS.test(value)
+  ) {
+    throw new SyncError(
+      'CONFIG_INVALID',
+      `Invalid ${field}: ${JSON.stringify(value)}`,
+      `${field} must be a valid Git branch name without traversal segments, whitespace, control characters, or URL metacharacters.`,
+    );
+  }
+
+  const segments = value.split('/');
+  if (
+    segments.some(
+      (seg) =>
+        seg.length === 0 ||
+        seg.startsWith('.') ||
+        seg.endsWith('.') ||
+        seg.endsWith('.lock'),
+    )
+  ) {
+    throw new SyncError(
+      'CONFIG_INVALID',
+      `Invalid ${field}: ${JSON.stringify(value)}`,
+      `${field} must be a valid Git branch name without traversal segments, whitespace, control characters, or URL metacharacters.`,
+    );
+  }
+
+  return value;
+}
+
 /**
  * Validates that `value` is safe to drop into a GitHub API path segment as a
  * repository name, rejecting anything that could alter the URL (`/`, `..`,

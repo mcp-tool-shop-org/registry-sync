@@ -6,6 +6,7 @@ import {
   defaultConfig,
   loadConfig,
   starterConfig,
+  validateBranchName,
   validatePruneRepo,
   validateRepoName,
 } from '../src/config.js';
@@ -165,5 +166,66 @@ describe('validateRepoName', () => {
     expect(() => validateRepoName('foo/bar', 'issueRepo')).toThrow(/issueRepo/);
     expect(() => validateRepoName('..', 'issueRepo')).toThrow(SyncError);
     expect(() => validateRepoName('', 'issueRepo')).toThrow(SyncError);
+  });
+});
+
+describe('validateBranchName', () => {
+  it.each([
+    ['main'],
+    ['master'],
+    ['develop'],
+    ['release/v1.0.0'],
+    ['feat/add_2fa-support'],
+    ['team/sub/v2.1'],
+  ])('accepts a valid Git branch name: %s', (value) => {
+    expect(validateBranchName(value)).toBe(value);
+  });
+
+  it.each([
+    [''],
+    ['   '],
+    [' develop '],
+    ['main branch'],
+    ['main\tfoo'],
+    ['main\nbar'],
+    ['main\r\n'],
+    ['main\0null'],
+    ['main\x1fctrl'],
+    ['main\x7fdel'],
+    ['.'],
+    ['..'],
+    ['../other'],
+    ['main/../../issues'],
+    ['./main'],
+    ['main/.hidden'],
+    ['main.'],
+    ['main.lock'],
+    ['/main'],
+    ['main/'],
+    ['a//b'],
+    ['main?foo=1'],
+    ['main#frag'],
+    ['main%2f..%2fother'],
+    ['main\\evil'],
+    ['main~1'],
+    ['main^2'],
+    ['main:ref'],
+    ['main*'],
+    ['main[0]'],
+    ['main@{0}'],
+    [null],
+    [undefined],
+    [42],
+    [{ branch: 'main' }],
+  ])('rejects invalid or traversal branch name: %p', (value) => {
+    let threw: unknown;
+    try {
+      validateBranchName(value, 'defaultBranch');
+    } catch (err) {
+      threw = err;
+    }
+    expect(threw).toBeInstanceOf(SyncError);
+    expect((threw as SyncError).code).toBe('CONFIG_INVALID');
+    expect((threw as SyncError).message).toContain('defaultBranch');
   });
 });

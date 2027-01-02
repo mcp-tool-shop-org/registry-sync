@@ -173,6 +173,61 @@ describe('plan', () => {
     expect(result.actions[0].defaultBranch).toBe('master');
   });
 
+  it('[eeb09f5b] rejects traversal or malformed defaultBranch on GHCR scaffold-workflow rows', () => {
+    const audit = makeAudit({
+      repoCount: 1,
+      rows: [
+        {
+          repo: {
+            name: 'my-tool',
+            fullName: 'test-org/my-tool',
+            language: 'Python',
+            archived: false,
+            isPrivate: false,
+            pushedAt: '2026-01-01',
+            topics: [],
+            defaultBranch: '../../repos/victim/repo/git/ref/heads/main',
+            hasPackageJson: false,
+            hasDockerfile: true,
+          },
+          presence: [
+            { registry: 'ghcr', published: false, drift: 'missing' },
+          ],
+        },
+      ],
+    });
+
+    expect(() => plan(audit, config)).toThrow(/defaultBranch/);
+  });
+
+  it('[eeb09f5b] leaves defaultBranch undefined when audit row has empty defaultBranch', () => {
+    const audit = makeAudit({
+      repoCount: 1,
+      rows: [
+        {
+          repo: {
+            name: 'my-tool',
+            fullName: 'test-org/my-tool',
+            language: 'Python',
+            archived: false,
+            isPrivate: false,
+            pushedAt: '2026-01-01',
+            topics: [],
+            defaultBranch: '   ',
+            hasPackageJson: false,
+            hasDockerfile: true,
+          },
+          presence: [
+            { registry: 'ghcr', published: false, drift: 'missing' },
+          ],
+        },
+      ],
+    });
+
+    const result = plan(audit, config);
+    expect(result.actions[0].defaultBranch).toBeUndefined();
+  });
+
   it('generates prune action for orphans', () => {
     const audit = makeAudit({
       orphans: [

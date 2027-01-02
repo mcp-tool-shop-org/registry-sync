@@ -6,7 +6,7 @@ import type {
   PlannedAction,
   RegistryTarget,
 } from './types.js';
-import { validatePruneRepo } from './config.js';
+import { validateBranchName, validatePruneRepo } from './config.js';
 
 /**
  * Detects if a repo is a VS Code extension (should not be published to npm).
@@ -91,11 +91,19 @@ export function plan(
               });
             }
           } else if (presence.registry === 'ghcr') {
+            const rawBranch =
+              typeof row.repo.defaultBranch === 'string'
+                ? row.repo.defaultBranch.trim()
+                : row.repo.defaultBranch;
+            const defaultBranch =
+              rawBranch === undefined || rawBranch === ''
+                ? undefined
+                : validateBranchName(rawBranch, 'defaultBranch');
             actions.push({
               type: 'scaffold-workflow',
               target: presence.registry,
               repo: row.repo.name,
-              defaultBranch: row.repo.defaultBranch,
+              defaultBranch,
               details: 'Dockerfile exists but no GHCR image published',
               risk: 'medium',
             });

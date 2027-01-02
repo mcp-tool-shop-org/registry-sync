@@ -8,7 +8,7 @@ import type {
 import { fetchGitHub, githubWrite, pLimit } from './fetch.js';
 import { SyncError } from './errors.js';
 import { getGitHubToken } from './auth.js';
-import { validateRepoName } from './config.js';
+import { validateBranchName, validateRepoName } from './config.js';
 
 export interface ApplyOptions {
   limit?: number;
@@ -214,16 +214,23 @@ async function createWorkflowPR(
   const repo = validateRepoName(action.repo, 'repo');
   const branchName = 'registry-sync/add-publish-workflow';
 
-  let defaultBranch = action.defaultBranch?.trim();
-  if (!defaultBranch) {
+  let rawBranch: unknown =
+    typeof action.defaultBranch === 'string'
+      ? action.defaultBranch.trim()
+      : action.defaultBranch;
+  if (rawBranch === undefined || rawBranch === '') {
     const repoData = await fetchGitHub<{ default_branch: string }>(
       `/repos/${validOrg}/${repo}`,
     );
     if (!repoData) {
       throw new SyncError('APPLY_FAILED', `Repo ${validOrg}/${repo} not found`, '');
     }
-    defaultBranch = repoData.default_branch;
+    rawBranch =
+      typeof repoData.default_branch === 'string'
+        ? repoData.default_branch.trim()
+        : repoData.default_branch;
   }
+  const defaultBranch = validateBranchName(rawBranch, 'defaultBranch');
 
   const encodedBranch = defaultBranch
     .split('/')
